@@ -36,7 +36,7 @@ test("digital twin: system view from the model, grounded links, and a scenario w
   await expect(links.getByText(/What you described mentions energy|Your goal mentions energy/).first()).toBeVisible();
   await expect(page.getByText("Data too old").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "A 20-minute brisk walk on three weekdays" }).click();
+  await page.getByRole("button", { name: "Brisk walks on weekdays" }).click();
   const scenario = page.getByTestId("scenario");
   await expect(scenario.getByText("Assumption (hypothetical)")).toBeVisible();
   await expect(scenario.getByText(/^Suppose you added a 20-minute brisk walk/)).toBeVisible();

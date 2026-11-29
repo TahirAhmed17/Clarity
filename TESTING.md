@@ -23,6 +23,50 @@ npm run bench:retrieval # needs local Supabase + Qdrant on :6333
 npm run eval:engines    # engine evaluation; engines without keys are reported as skipped
 ```
 
+## Recorded results — M7 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
+
+**Baseline before M7** (branch `feature/m6-digital-twin-food`): 119/119 Vitest and 23/23 Playwright locally; PR #9's CI on GitHub was green.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | ✅ **126 / 126** (+7 in `tests/m7.test.ts`; the M6 scenario tests still pass against `scenarios-0.2`) |
+| `next build` | ✅ (`/app/risk`) |
+| Playwright, all specs | ✅ **26 / 26** (3 M7 + 4 M6 + 4 M5 + 5 M4 + 10 walkthrough), 2 consecutive full runs green |
+
+**Unit coverage:**
+- **Registry:**
+  - every tool has a DOI, population, inputs, oversight and a method status;
+  - the synthetic 30-year-old is outside SCORE2 (40–69) but within QRISK3 (25–84), and is still not calculated: inputs not collected, and the licence doesn't permit use;
+  - an unknown birth year and missing labs are reported, never assumed;
+  - factors are listed against the lab's range;
+  - **no risk percentage in the output**; `estimate` is always null.
+- **Organ age:** not available; the candidate needs about 4,979 plasma proteins.
+- **Scenarios:**
+  - every option of every scenario has a "Suppose…" assumption containing the chosen value, the records used, uncertainty, a causation note and *not predicted*;
+  - no outcome-projection wording;
+  - size arithmetic: sleep 54 more minutes a night with the stale data flagged; walks 100 vs 150 minutes; lunches 2 of 7 (29%);
+  - the records used cite the source file and record id;
+  - an unoffered value falls back to the default.
+
+**Browser coverage** (`e2e/m7.spec.ts`):
+- **Risk and research:**
+  - professional guidance comes first;
+  - three tool cards marked *Validated tool · Not calculated*, with QRISK3's licence status and the SCORE2 age reason;
+  - no percentage anywhere;
+  - risk factors and not-collected inputs;
+  - organ age shown as not available;
+  - biological age history: none;
+  - trends.
+- **Scenarios:** switching 7 h → 8 h updates the assumption and the size; uncertainty, association-not-cause and the records used are all shown.
+- **Mobile at 390 px:** no overflow.
+
+**Screenshots** (synthetic): `artifacts/m7/`: `01-risk-and-research`, `02-risk-full`, `03-scenario-adjustable` and `04-mobile-risk`.
+
+**Research limits (documented):**
+- The SCORE2 and SCORE2-OP coefficients and the Pooled Cohort Equations full text couldn't be retrieved.
+- Some organ-age details came only from a tool summary.
+- See `docs/risk-assessment-methodology.md` and `docs/organ-age-research.md`.
+
 ## Recorded results — M6 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
 
 **Baseline before M6** (branch `feature/m5-preventive-intelligence`): 107/107 Vitest and 19/19 Playwright locally; PR #8's CI on GitHub was green.

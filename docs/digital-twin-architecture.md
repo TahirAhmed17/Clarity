@@ -1,6 +1,6 @@
 # Digital twin architecture
 
-**Version:** `digital-twin-0.1` (`src/server/twin/digital-twin.ts`), with scenarios `scenarios-0.1` (`src/server/twin/scenarios.ts`).
+**Version:** `digital-twin-0.1` (`src/server/twin/digital-twin.ts`), with scenarios `scenarios-0.2` (`src/server/twin/scenarios.ts`; M7.3 added adjustable assumptions, records used, the size of the change, uncertainty and a causation note).
 
 The digital twin is **one structured, profile-scoped model of what Clarity holds about a person**. It's a map of their records, not a medical simulation.
 

@@ -186,3 +186,12 @@ src/app/app/food, components/features/food-forms.tsx, /api/food/preferences (PUT
 ```
 
 Repository additions: `getFoodPreferences` / `setFoodPreferences` (stored at `profiles.preferences.food`), `addMealLog` / `listMealLogs`. Both the Drizzle and seed repositories implement them, and `deleteProfileHealthData` clears both.
+
+## M7 additions
+
+```
+src/server/risk/registry.ts     versioned registry of validated risk tools + eligibility + supported factors (never an estimate in 0.1)
+src/server/risk/organ-age.ts    organ-age research outcome (not available)
+src/server/twin/scenarios.ts    scenarios-0.2: adjustable assumptions, records used, size of change, uncertainty, causation note
+src/app/app/risk                /app/risk (Risk and research)
+```

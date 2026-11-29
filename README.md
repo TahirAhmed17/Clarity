@@ -56,6 +56,10 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 - **Digital twin** at `/app/twin`: one connected map of your records (3D or 2D), where every link shows its basis, plus "what if" scenarios that never predict numbers.
 - **Food** at `/app/food`: meal ideas that respect your dietary pattern and exclusions, with sources; a 3-day plan, a shopping list and meal history. No calorie counting.
 
+## M7 features
+
+- **Risk and research** at `/app/risk`: which validated risk tools exist, what they'd need, and why Clarity doesn't calculate them (eligibility, unverified equations, licence), with the risk factors it can see instead. Organ age is explained as not available. Scenarios on the twin are now adjustable, with uncertainty and the records used.
+
 ## Using Supabase
 
 ```bash

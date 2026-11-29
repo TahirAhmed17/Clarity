@@ -6,7 +6,7 @@ import { loadSnapshot } from "@/server/insights/snapshot";
 import { loadPageData } from "@/server/session";
 import { buildTimeline } from "@/server/timeline/service";
 import { buildDigitalTwin } from "@/server/twin/digital-twin";
-import { exploreScenario, SCENARIOS } from "@/server/twin/scenarios";
+import { allScenarioViews } from "@/server/twin/scenarios";
 
 export const metadata: Metadata = { title: "Digital twin" };
 
@@ -15,8 +15,7 @@ async function TwinContent() {
   const [snap, plan, timeline] = await Promise.all([loadSnapshot(repo, profileId), repo.getActivePlan(profileId), buildTimeline(repo, profileId)]);
   const today = new Date().toISOString().slice(0, 10);
   const twin = buildDigitalTwin({ ...snap, plan, timeline }, today);
-  const scenarios = SCENARIOS.map((s) => exploreScenario(twin, s.id)!).filter(Boolean);
-  return <TwinExplorer twin={twin} scenarios={scenarios} />;
+  return <TwinExplorer twin={twin} scenarios={allScenarioViews(twin)} />;
 }
 
 export default function TwinPage() {

@@ -14,6 +14,7 @@ export const NAV_ITEMS: Item[] = [
   { href: "/app/plan", label: "Plan", icon: "M5 5h14v15H5zM9 3v4m6-4v4M8.5 12l2 2 4-4", mobile: true },
   { href: "/app/discover", label: "Discover", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5-2 5-5 2 2-5z", mobile: true },
   { href: "/app/preventive", label: "Preventive", icon: "M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6zM9 12l2 2 4-4" },
+  { href: "/app/risk", label: "Risk and research", icon: "M4 20h16M7 16V9m5 7V5m5 11v-4" },
   { href: "/app/twin", label: "Digital twin", icon: "M12 4.5a2 2 0 1 0 0 .01M8 9h8l-1 5h-2l-.5 6h-1L11 14H9zM4 12h2m12 0h2" },
   { href: "/app/food", label: "Food", icon: "M7 3v8a2 2 0 0 0 4 0V3M9 11v10M16 3c-1.7 0-3 2-3 5s1 4 3 4v9" },
   { href: "/app/whatsapp", label: "Chat (mock)", icon: "M4 19.5 5.3 15A8 8 0 1 1 8.5 18.4zM8.5 10.5h7m-7 3h4.5" },

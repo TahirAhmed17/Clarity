@@ -95,9 +95,18 @@ Approved by the product owner on 2026-11-29.
 
 **Stop at the M6 checkpoint for approval before M7.**
 
-## M7 — Advanced preventive intelligence (future, research-led)
+## M7 — Advanced preventive intelligence (branch `feature/m7-advanced-preventive`, stacked on M6 / PR #9)
 
-Validated risk tools only, with eligibility, versioning and documented methodology; organ-age only if a suitable validated model exists; scenario exploration with assumptions and uncertainty; experimental and validated features kept visibly separate.
+Approved by the product owner on 2026-11-29. Research-led; **no new numbers were added**, deliberately.
+
+| Phase | Delivered | Where |
+| --- | --- | --- |
+| M7.1 Validated risk tools | Researched QRISK3, SCORE2, SCORE2-OP and the Pooled Cohort Equations from their sources. A versioned registry records each tool's population, outcome, inputs, exclusions, oversight, method status and licence. Eligibility is enforced, an estimate needs eligibility **and** verified equations **and** a permitting licence, and none qualifies, so the supported risk factors are shown instead. | `server/risk/registry.ts`, [docs/risk-assessment-methodology.md](docs/risk-assessment-methodology.md) |
+| M7.2 Organ-age research | Oh et al. 2023 (*Nature*) needs about 4,979 plasma proteins, not routine labs, so **no organ age**; Organ Intelligence stays score-free | `server/risk/organ-age.ts`, [docs/organ-age-research.md](docs/organ-age-research.md) |
+| M7.3 Scenarios | Adjustable assumptions (precomputed on the server), records used, the size of the change as behaviour arithmetic (e.g. minutes a week), uncertainty, association vs cause, *not predicted* | `server/twin/scenarios.ts` (`scenarios-0.2`), `/app/twin` |
+| M7.4 Advanced dashboard | `/app/risk`: professional guidance first; validated tools (*Not calculated*, with reasons); risk factors Clarity can see and those it doesn't collect; organ intelligence and organ-age status; biological age with no invented history; longitudinal trends; scenarios. Validated and experimental features are labelled differently. | `app/app/risk` |
+
+No migrations. **Stop at the M7 checkpoint.**
 
 ## Later: production readiness (moved from the earlier M4/M5 proposal)
 

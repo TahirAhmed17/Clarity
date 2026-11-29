@@ -6,7 +6,9 @@ import { EvidenceList } from "@/components/features/evidence-list";
 import { Badge, Card, RangeBadge } from "@/components/ui/primitives";
 import type { SystemId } from "@/data/evidence/catalogue";
 import type { DigitalHealthTwin, NodeRef, RelationGround, Relationship } from "@/server/twin/digital-twin";
-import type { ScenarioView } from "@/server/twin/scenarios";
+import type { ScenarioParameter, ScenarioView } from "@/server/twin/scenarios";
+
+export type ScenarioSet = { id: string; title: string; parameter: ScenarioParameter; views: ScenarioView[] };
 
 const GROUND: Record<RelationGround, { text: string; tone: "neutral" | "mist" | "lime" | "teal" }> = {
   definition: { text: "Biomarker definition", tone: "neutral" },
@@ -35,12 +37,14 @@ function RelationList({ items, label, empty = "No links recorded." }: { items: R
   );
 }
 
-export function TwinExplorer({ twin, scenarios }: { twin: DigitalHealthTwin; scenarios: ScenarioView[] }) {
+export function TwinExplorer({ twin, scenarios }: { twin: DigitalHealthTwin; scenarios: ScenarioSet[] }) {
   const initial = twin.organSystems.find((s) => s.outsideRange > 0) ?? twin.organSystems.find((s) => s.dataState !== "none") ?? twin.organSystems[0];
   const [selected, setSelected] = useState<SystemId>(initial.id);
   const [scenarioId, setScenarioId] = useState(scenarios[0]?.id ?? "");
   const system = twin.organSystems.find((s) => s.id === selected)!;
-  const scenario = scenarios.find((s) => s.id === scenarioId);
+  const [values, setValues] = useState<Record<string, number>>({});
+  const set = scenarios.find((s) => s.id === scenarioId);
+  const scenario = set ? (set.views.find((v) => v.value === (values[set.id] ?? set.parameter.defaultValue)) ?? set.views[0]) : undefined;
 
   const label = (n: NodeRef): string => {
     if (n.type === "biomarker") return twin.clinicalSignals.find((c) => (c.code ?? c.name) === n.id)?.name ?? n.id;
@@ -173,6 +177,22 @@ export function TwinExplorer({ twin, scenarios }: { twin: DigitalHealthTwin; sce
             </button>
           ))}
         </div>
+        {set && scenario && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label={`Assumption: ${set.parameter.label}`}>
+            <span className="font-semibold text-ink">{set.parameter.label}:</span>
+            {set.parameter.options.map((o) => (
+              <button
+                key={o}
+                type="button"
+                aria-pressed={scenario.value === o}
+                onClick={() => setValues((v) => ({ ...v, [set.id]: o }))}
+                className="rounded-full bg-white px-3 py-1 ring-1 ring-line aria-pressed:bg-lime/30 aria-pressed:ring-lime-ink"
+              >
+                {o} {set.parameter.unit}
+              </button>
+            ))}
+          </div>
+        )}
         {scenario && (
           <div className="mt-4 grid gap-4 md:grid-cols-2" data-testid="scenario">
             <Card>
@@ -193,10 +213,24 @@ export function TwinExplorer({ twin, scenarios }: { twin: DigitalHealthTwin; sce
                   {a}
                 </p>
               ))}
+              <details className="mt-3 text-xs">
+                <summary className="cursor-pointer font-semibold text-teal-ink">Records used</summary>
+                <ul className="mt-1 list-disc pl-5 text-ink-soft">
+                  {scenario.dataUsed.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              </details>
             </Card>
             <Card>
               <Badge tone="lime">Assumption (hypothetical)</Badge>
               <p className="mt-2 text-sm text-ink">{scenario.assumption}</p>
+              {scenario.size && (
+                <p className="mt-2 text-sm text-ink-soft">
+                  <span className="font-semibold text-ink">Size of the change: </span>
+                  {scenario.size}
+                </p>
+              )}
               <p className="mt-3 text-xs font-semibold text-ink">What you could watch</p>
               <ul className="list-disc pl-5 text-xs text-ink-soft">
                 {scenario.watch.map((w) => (
@@ -213,6 +247,16 @@ export function TwinExplorer({ twin, scenarios }: { twin: DigitalHealthTwin; sce
             <Card className="bg-stone/40">
               <Badge tone="coral">Not predicted</Badge>
               <p className="mt-2 text-sm text-ink">{scenario.notPredicted}</p>
+              <p className="mt-3 text-xs font-semibold text-ink">Why it&apos;s uncertain</p>
+              <ul className="list-disc pl-5 text-xs text-ink-soft">
+                {scenario.uncertainty.map((u) => (
+                  <li key={u}>{u}</li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-ink-soft">
+                <span className="font-semibold text-ink">Association, not cause: </span>
+                {scenario.causation}
+              </p>
             </Card>
           </div>
         )}
