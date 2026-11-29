@@ -1,3 +1,4 @@
+import { DEFAULT_FOOD_PREFERENCES } from "@/lib/domain";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type {
@@ -14,8 +15,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric,
-} from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog } from "@/lib/domain";
 import * as s from "../db/schema";
 import { applyCorrection } from "../biomarkers/correction";
 import type { HealthRepository, NewDocument } from "./repository";
@@ -36,6 +36,8 @@ const toProfile = (r: s.ProfileRow): Profile => ({
   routine: r.routine,
   isSynthetic: r.isSynthetic,
 });
+
+const toMeal = (r: s.MealLogRow): MealLog => ({ ...r, slot: r.slot as MealLog["slot"], createdAt: r.createdAt.toISOString() });
 
 const toDocument = (r: s.DocumentRow): HealthDocument => ({ ...r, createdAt: r.createdAt.toISOString() });
 
@@ -371,8 +373,39 @@ export class DrizzleRepository implements HealthRepository {
     return rows.map((r) => ({ ...r, occurredAt: r.occurredAt.toISOString() }));
   }
 
+  async getFoodPreferences(profileId: string): Promise<FoodPreferences> {
+    const [row] = await this.db.select({ preferences: s.profiles.preferences }).from(s.profiles).where(eq(s.profiles.id, profileId)).limit(1);
+    const food = (row?.preferences as { food?: FoodPreferences } | undefined)?.food;
+    return food ? { ...DEFAULT_FOOD_PREFERENCES, ...food } : { ...DEFAULT_FOOD_PREFERENCES };
+  }
+
+  async setFoodPreferences(profileId: string, prefs: Omit<FoodPreferences, "updatedAt">): Promise<FoodPreferences> {
+    const saved: FoodPreferences = { ...prefs, updatedAt: new Date().toISOString() };
+    // jsonb merge keeps any other preference keys untouched.
+    await this.db
+      .update(s.profiles)
+      .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) || ${JSON.stringify({ food: saved })}::jsonb`, updatedAt: new Date() })
+      .where(eq(s.profiles.id, profileId));
+    return saved;
+  }
+
+  async addMealLog(profileId: string, entry: Pick<MealLog, "eatenOn" | "slot" | "mealId" | "description">): Promise<MealLog> {
+    const [r] = await this.db.insert(s.mealLogs).values({ profileId, ...entry }).returning();
+    return toMeal(r);
+  }
+
+  async listMealLogs(profileId: string): Promise<MealLog[]> {
+    const rows = await this.db.select().from(s.mealLogs).where(eq(s.mealLogs.profileId, profileId)).orderBy(desc(s.mealLogs.eatenOn), desc(s.mealLogs.createdAt));
+    return rows.map(toMeal);
+  }
+
   async deleteProfileHealthData(profileId: string) {
     await this.db.transaction(async (tx) => {
+      await tx.delete(s.mealLogs).where(eq(s.mealLogs.profileId, profileId));
+      await tx
+        .update(s.profiles)
+        .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) - 'food'` })
+        .where(eq(s.profiles.id, profileId));
       // Order respects FKs; documents last because biomarkers/wearables reference them.
       await tx.delete(s.healthTimelineEvents).where(eq(s.healthTimelineEvents.profileId, profileId));
       await tx.delete(s.actionHistory).where(eq(s.actionHistory.profileId, profileId));

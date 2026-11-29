@@ -23,6 +23,74 @@ npm run bench:retrieval # needs local Supabase + Qdrant on :6333
 npm run eval:engines    # engine evaluation; engines without keys are reported as skipped
 ```
 
+## Recorded results — M6 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
+
+**Baseline before M6** (branch `feature/m5-preventive-intelligence`): 107/107 Vitest and 19/19 Playwright locally; PR #8's CI on GitHub was green.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | ✅ **119 / 119** (+12 in `tests/m6.test.ts`) |
+| `npm run db:verify` | ✅ all migrations, including `meal_logs` and its RLS, apply to Postgres (PGlite) |
+| `next build` | ✅ (`/app/twin`, `/app/food`, `/api/food/meals`, `/api/food/preferences`) |
+| Playwright, all specs | ✅ **23 / 23** (4 M6 + 4 M5 + 5 M4 + 10 walkthrough), 2 consecutive full runs green |
+
+**Unit coverage:**
+- **Twin:**
+  - clinical signals reference real biomarker ids, with provenance, freshness and document names;
+  - wearables marked synthetic and stale;
+  - **every relationship has a ground and a basis, and none dangles**;
+  - definition links (LDL → cardiovascular);
+  - curated-evidence links only to markers named in a note;
+  - symptoms connect to the energy and sleep themes;
+  - organ systems never carry a score.
+- **Scenarios:**
+  - each one has an assumption, evidence, observed data and *not predicted*;
+  - no projected numbers;
+  - stale data is flagged;
+  - *not measured yet* when the data is empty.
+- **Food:**
+  - every tag's evidence note exists;
+  - no calorie or nutrient numbers;
+  - vegan, pescatarian, exclusions and dislikes are hard filters;
+  - the cholesterol goal reorders ideas, with reasons;
+  - lab context says *aren't a treatment* and *needs a professional*;
+  - no weight-loss or detox wording; **no energy claims**;
+  - alternatives obey the filters; the 3-day plan doesn't repeat; the shopping list has no quantities; history counts;
+  - impossible restrictions leave a slot empty instead of breaking a rule.
+- **Storage on Postgres:**
+  - preferences and meal logs persist per profile;
+  - RLS: the owner sees only their own meals, and writing to another profile is rejected;
+  - deleting health data clears both, and other profiles are untouched.
+
+**Browser coverage** (`e2e/m6.spec.ts`):
+- **Twin:**
+  - Liver shows the source file and result counts;
+  - links are labelled *Curated evidence* and *Clarity mapping*;
+  - *Data too old* on the synthetic wearables;
+  - the walk scenario shows *Suppose…*, published evidence and *not predicted*, with no projection.
+- **2D fallback with 3D off:** the SVG map with no canvas; Kidneys is selectable and shows UACR as not measured.
+- **Food:**
+  - saving Vegan + Gluten removes every meat, fish, dairy, egg and gluten idea;
+  - no kcal anywhere; sources open;
+  - the shopping list says *No quantities*;
+  - logging an idea and your own meal updates the history counts;
+  - the API rejects future dates and unknown meal ids;
+  - the export includes the meals and preferences.
+- **Mobile at 390 px:** no overflow on the twin or food pages.
+
+**Screenshots** (synthetic): `artifacts/m6/`: `01-digital-twin`, `02-twin-scenario`, `03-food`, `04-food-full` and `05-mobile-food`.
+
+**Found and fixed during M6 testing:**
+- *Energy* food claims had no evidence behind them; removed, and a test now guards it.
+- Steps showed as "7,454.6 a day".
+- The twin's empty-patterns message.
+- Playwright setup used a context without `baseURL`.
+
+**Not verified:**
+- The `meal_logs` migration on hosted Supabase (it applies on merge to `main`).
+- A dietitian review of the meal ideas: they're labelled SAMPLE.
+- A screen-reader pass.
+
 ## Recorded results — M5 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
 
 **Baseline before M5** (branch `feature/m4-health-intelligence`): 95/95 Vitest and 15/15 Playwright locally; PR #7's CI on GitHub was green.

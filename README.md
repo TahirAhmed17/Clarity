@@ -51,6 +51,11 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 - **Preventive insights** at `/app/preventive`: what changed (judged against stated yardsticks), patterns in your own daily data (association only), the biological-age eligibility (no number is shown; see [docs/biological-age-methodology.md](docs/biological-age-methodology.md)), and the missing information worth adding.
 - **Body**: completeness per system, and each result's history and change classification.
 
+## M6 features
+
+- **Digital twin** at `/app/twin`: one connected map of your records (3D or 2D), where every link shows its basis, plus "what if" scenarios that never predict numbers.
+- **Food** at `/app/food`: meal ideas that respect your dietary pattern and exclusions, with sources; a 3-day plan, a shopping list and meal history. No calorie counting.
+
 ## Using Supabase
 
 ```bash

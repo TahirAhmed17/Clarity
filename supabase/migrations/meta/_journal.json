@@ -64,6 +64,20 @@
       "when": 1795726762219,
       "tag": "20261126205922_biomarker_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795968442630,
+      "tag": "20261129160722_meal_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795968449121,
+      "tag": "20261129160729_rls_meal_logs",
+      "breakpoints": true
     }
   ]
 }

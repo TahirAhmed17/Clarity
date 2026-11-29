@@ -9,15 +9,17 @@ export async function GET() {
   try {
     const repo = await getRepository();
     const id = getCurrentProfileId();
-    const [profile, documents, biomarkers, wearables, symptoms, messages] = await Promise.all([
+    const [profile, documents, biomarkers, wearables, symptoms, messages, foodPreferences, meals] = await Promise.all([
       repo.getProfile(id),
       repo.listDocuments(id),
       repo.listBiomarkers(id),
       repo.listWearableMetrics(id),
       repo.listSymptoms(id),
       repo.listMessages(id),
+      repo.getFoodPreferences(id),
+      repo.listMealLogs(id),
     ]);
-    return json({ profile, documents, biomarkers, wearables, symptoms, messages });
+    return json({ profile, documents, biomarkers, wearables, symptoms, messages, foodPreferences, meals });
   } catch (err) {
     return errorResponse(err, "profile.export");
   }

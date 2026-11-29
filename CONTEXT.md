@@ -10,8 +10,8 @@ A hybrid AI companion and health intelligence dashboard. You talk to a conversat
 
 - Repo: `TahirAhmed17/Clarity`. M1–M3 and the motion pass are merged (PRs #1–#4).
 - **Open stack (merge in order):** [#5](https://github.com/TahirAhmed17/Clarity/pull/5) demo readiness, then [#6](https://github.com/TahirAhmed17/Clarity/pull/6) Playwright + CI, then the M4 PR (branch `feature/m4-health-intelligence`).
-- **M4 was approved on 2026-11-29** (PR #7). **M5 is built and waiting at its checkpoint** (branch `feature/m5-preventive-intelligence`, stacked on #7). **M6–M7 are documented, not started**, and need explicit approval.
-- **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run when a PR merges into `main`. All 9 migrations are live (verified 2026-11-27). **M4 adds no migrations.**
+- **M4 was approved on 2026-11-29** (PR #7). M5 was approved on 2026-11-29 (PR #8). **M6 is built and waiting at its checkpoint** (branch `feature/m6-digital-twin-food`, stacked on #8). **M7 is documented, not started**, and needs explicit approval.
+- **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run when a PR merges into `main`. All 9 migrations are live (verified 2026-11-27). M4 and M5 add no migrations; **M6 adds `meal_logs`** (additive, owner-only RLS).
 - The product owner builds continuously, but **merges and deployments need their explicit approval**. Hosting is on hold (demo runs locally).
 - **AI keys:** none configured. Gemini and LingSante are unverified; the offline mock is what runs.
 - **Local data caution:** the local Docker database contains a real lab report the product owner uploaded while testing. Never reset that database, and never display or copy its values. Test with `DATA_MODE=seed` (synthetic only).
@@ -91,3 +91,15 @@ Hybrid companion + dashboard · orb + structured results · contextual interpret
 | Correlations: fixed pairs, Spearman, seeded permutations, Bonferroni, ≥ 14 days | Few, pre-specified tests limit false discoveries; the output is deterministic and testable |
 | Correlation text from fixed templates only, with a causal-wording test | Association must never read as causation |
 | No new tables | Everything is computed on read from existing records |
+
+## M6 decisions
+
+| Decision | Why |
+| --- | --- |
+| The twin is computed on read and references record ids | No duplicate store; it can't drift from the canonical records |
+| Every relationship has a ground and a basis; dangling links fail a test | The AI and the UI can't invent links |
+| Wearables are whole-body signals, not tied to an organ | No documented organ mapping exists for steps, sleep or HRV |
+| Scenarios have no projected numbers | A forecast would need a validated model (M7 research) |
+| Food: hard filters, no numbers, cholesterol focus only | Allergies and choices must never be broken; nutrient values would be fabricated; no curated note links foods to energy |
+| Lab results never change food ideas | No therapeutic diets from an isolated lab value; they add context and point to a professional |
+| `meal_logs` table; preferences in `profiles.preferences` | Meal history is genuinely new user-written data; preferences fit the existing jsonb column, so no extra migration |

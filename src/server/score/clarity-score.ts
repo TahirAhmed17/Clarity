@@ -45,6 +45,7 @@ export interface ScoreDomain {
 }
 
 export interface FlaggedResult {
+  code: string | null;
   name: string;
   valueText: string;
   unit: string | null;
@@ -203,6 +204,7 @@ export function calculateClarityScore(input: ScoreInput, asOf: string): ClarityS
     const st = rangeStatus(b.valueNumeric, b.refLow, b.refHigh);
     if (st === "above" || st === "below") {
       flagged.push({
+        code: b.code,
         name: b.nameAsReported,
         valueText: b.valueText,
         unit: b.unitAsReported,

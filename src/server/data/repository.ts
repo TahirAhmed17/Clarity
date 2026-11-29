@@ -15,8 +15,7 @@ import type {
   SupplementSuggestion,
   SymptomEntry,
   WearableMetric,
-  WellnessEvent,
-} from "@/lib/domain";
+  WellnessEvent, FoodPreferences, MealLog } from "@/lib/domain";
 
 export type NewDocument = Omit<HealthDocument, "id" | "profileId" | "createdAt">;
 
@@ -83,6 +82,12 @@ export interface HealthRepository {
   // ---- M2: timeline notes (goal / routine changes) ----
   addTimelineNote(profileId: string, note: Pick<TimelineNote, "kind" | "title" | "detail">): Promise<TimelineNote>;
   listTimelineNotes(profileId: string): Promise<TimelineNote[]>;
+
+  // ---- M6: food intelligence ----
+  getFoodPreferences(profileId: string): Promise<FoodPreferences>;
+  setFoodPreferences(profileId: string, prefs: Omit<FoodPreferences, "updatedAt">): Promise<FoodPreferences>;
+  addMealLog(profileId: string, entry: Pick<MealLog, "eatenOn" | "slot" | "mealId" | "description">): Promise<MealLog>;
+  listMealLogs(profileId: string): Promise<MealLog[]>;
 
   /** User-data deletion pathway: removes all health records owned by the profile (keeps the profile row). */
   deleteProfileHealthData(profileId: string): Promise<void>;
