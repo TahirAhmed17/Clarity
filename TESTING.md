@@ -23,6 +23,118 @@ npm run bench:retrieval # needs local Supabase + Qdrant on :6333
 npm run eval:engines    # engine evaluation; engines without keys are reported as skipped
 ```
 
+## Recorded results — M7 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
+
+**Baseline before M7** (branch `feature/m6-digital-twin-food`): 119/119 Vitest and 23/23 Playwright locally; PR #9's CI on GitHub was green.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | ✅ **126 / 126** (+7 in `tests/m7.test.ts`; the M6 scenario tests still pass against `scenarios-0.2`) |
+| `next build` | ✅ (`/app/risk`) |
+| Playwright, all specs | ✅ **26 / 26** (3 M7 + 4 M6 + 4 M5 + 5 M4 + 10 walkthrough), 2 consecutive full runs green |
+
+**Unit coverage:**
+- **Registry:**
+  - every tool has a DOI, population, inputs, oversight and a method status;
+  - the synthetic 30-year-old is outside SCORE2 (40–69) but within QRISK3 (25–84), and is still not calculated: inputs not collected, and the licence doesn't permit use;
+  - an unknown birth year and missing labs are reported, never assumed;
+  - factors are listed against the lab's range;
+  - **no risk percentage in the output**; `estimate` is always null.
+- **Organ age:** not available; the candidate needs about 4,979 plasma proteins.
+- **Scenarios:**
+  - every option of every scenario has a "Suppose…" assumption containing the chosen value, the records used, uncertainty, a causation note and *not predicted*;
+  - no outcome-projection wording;
+  - size arithmetic: sleep 54 more minutes a night with the stale data flagged; walks 100 vs 150 minutes; lunches 2 of 7 (29%);
+  - the records used cite the source file and record id;
+  - an unoffered value falls back to the default.
+
+**Browser coverage** (`e2e/m7.spec.ts`):
+- **Risk and research:**
+  - professional guidance comes first;
+  - three tool cards marked *Validated tool · Not calculated*, with QRISK3's licence status and the SCORE2 age reason;
+  - no percentage anywhere;
+  - risk factors and not-collected inputs;
+  - organ age shown as not available;
+  - biological age history: none;
+  - trends.
+- **Scenarios:** switching 7 h → 8 h updates the assumption and the size; uncertainty, association-not-cause and the records used are all shown.
+- **Mobile at 390 px:** no overflow.
+
+**Screenshots** (synthetic): `artifacts/m7/`: `01-risk-and-research`, `02-risk-full`, `03-scenario-adjustable` and `04-mobile-risk`.
+
+**Research limits (documented):**
+- The SCORE2 and SCORE2-OP coefficients and the Pooled Cohort Equations full text couldn't be retrieved.
+- Some organ-age details came only from a tool summary.
+- See `docs/risk-assessment-methodology.md` and `docs/organ-age-research.md`.
+
+## Recorded results — M6 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
+
+**Baseline before M6** (branch `feature/m5-preventive-intelligence`): 107/107 Vitest and 19/19 Playwright locally; PR #8's CI on GitHub was green.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | ✅ **119 / 119** (+12 in `tests/m6.test.ts`) |
+| `npm run db:verify` | ✅ all migrations, including `meal_logs` and its RLS, apply to Postgres (PGlite) |
+| `next build` | ✅ (`/app/twin`, `/app/food`, `/api/food/meals`, `/api/food/preferences`) |
+| Playwright, all specs | ✅ **23 / 23** (4 M6 + 4 M5 + 5 M4 + 10 walkthrough), 2 consecutive full runs green |
+
+**Unit coverage:**
+- **Twin:**
+  - clinical signals reference real biomarker ids, with provenance, freshness and document names;
+  - wearables marked synthetic and stale;
+  - **every relationship has a ground and a basis, and none dangles**;
+  - definition links (LDL → cardiovascular);
+  - curated-evidence links only to markers named in a note;
+  - symptoms connect to the energy and sleep themes;
+  - organ systems never carry a score.
+- **Scenarios:**
+  - each one has an assumption, evidence, observed data and *not predicted*;
+  - no projected numbers;
+  - stale data is flagged;
+  - *not measured yet* when the data is empty.
+- **Food:**
+  - every tag's evidence note exists;
+  - no calorie or nutrient numbers;
+  - vegan, pescatarian, exclusions and dislikes are hard filters;
+  - the cholesterol goal reorders ideas, with reasons;
+  - lab context says *aren't a treatment* and *needs a professional*;
+  - no weight-loss or detox wording; **no energy claims**;
+  - alternatives obey the filters; the 3-day plan doesn't repeat; the shopping list has no quantities; history counts;
+  - impossible restrictions leave a slot empty instead of breaking a rule.
+- **Storage on Postgres:**
+  - preferences and meal logs persist per profile;
+  - RLS: the owner sees only their own meals, and writing to another profile is rejected;
+  - deleting health data clears both, and other profiles are untouched.
+
+**Browser coverage** (`e2e/m6.spec.ts`):
+- **Twin:**
+  - Liver shows the source file and result counts;
+  - links are labelled *Curated evidence* and *Clarity mapping*;
+  - *Data too old* on the synthetic wearables;
+  - the walk scenario shows *Suppose…*, published evidence and *not predicted*, with no projection.
+- **2D fallback with 3D off:** the SVG map with no canvas; Kidneys is selectable and shows UACR as not measured.
+- **Food:**
+  - saving Vegan + Gluten removes every meat, fish, dairy, egg and gluten idea;
+  - no kcal anywhere; sources open;
+  - the shopping list says *No quantities*;
+  - logging an idea and your own meal updates the history counts;
+  - the API rejects future dates and unknown meal ids;
+  - the export includes the meals and preferences.
+- **Mobile at 390 px:** no overflow on the twin or food pages.
+
+**Screenshots** (synthetic): `artifacts/m6/`: `01-digital-twin`, `02-twin-scenario`, `03-food`, `04-food-full` and `05-mobile-food`.
+
+**Found and fixed during M6 testing:**
+- *Energy* food claims had no evidence behind them; removed, and a test now guards it.
+- Steps showed as "7,454.6 a day".
+- The twin's empty-patterns message.
+- Playwright setup used a context without `baseURL`.
+
+**Not verified:**
+- The `meal_logs` migration on hosted Supabase (it applies on merge to `main`).
+- A dietitian review of the meal ideas: they're labelled SAMPLE.
+- A screen-reader pass.
+
 ## Recorded results — M5 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
 
 **Baseline before M5** (branch `feature/m4-health-intelligence`): 95/95 Vitest and 15/15 Playwright locally; PR #7's CI on GitHub was green.

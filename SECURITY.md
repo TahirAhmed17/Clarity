@@ -78,3 +78,10 @@ Verified against the code, not earlier documents.
 - **How it was verified:** with unit tests, and on a production build with `DATA_MODE=auto` falling back to seed. The real local database was never contacted.
 
 **Still a blocker for real users or any public deployment:** member authentication (Supabase Auth mapping `auth.uid()` → `profiles.auth_user_id`), plus rate limiting. Clarity is **not production-ready** for real health data.
+
+## M6 additions
+
+- `meal_logs` has RLS enabled, with an owner-only policy for `authenticated`. Tested on Postgres: the owner sees only their own meals and can't write to another profile.
+- `/api/food/*` validates input with zod, resolves the profile through `getCurrentProfileId()` (so the M4.4 guard applies), refuses future dates and unknown meal ids, and stores no nutrition data.
+- Food preferences and meal history are included in the data export and removed by *Delete my health data*.
+- Dietary exclusions are hard filters; the UI says Clarity can't check product labels.

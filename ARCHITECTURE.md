@@ -173,3 +173,25 @@ src/components/body/body-explorer.tsx    + completeness, per-result history and 
 ```
 
 All four services are deterministic and never call an AI engine. The AI may later explain their output, but can't create values, trends, correlations or ages.
+
+## M6 additions
+
+```
+src/server/twin/digital-twin.ts      structured twin on read (references record ids) + grounded relationships
+src/server/twin/scenarios.ts         "what if" foundation: observed / assumption / evidence / not predicted
+src/data/food/catalogue.ts           19 SAMPLE meal ideas, tags → curated evidence sentences
+src/server/food/engine.ts            hard dietary filters, ranking, alternatives, 3-day plan, shopping list, history summary
+src/app/app/twin, src/components/twin   twin explorer (3D/2D BodyMap + panels from the model)
+src/app/app/food, components/features/food-forms.tsx, /api/food/preferences (PUT), /api/food/meals (GET, POST)
+```
+
+Repository additions: `getFoodPreferences` / `setFoodPreferences` (stored at `profiles.preferences.food`), `addMealLog` / `listMealLogs`. Both the Drizzle and seed repositories implement them, and `deleteProfileHealthData` clears both.
+
+## M7 additions
+
+```
+src/server/risk/registry.ts     versioned registry of validated risk tools + eligibility + supported factors (never an estimate in 0.1)
+src/server/risk/organ-age.ts    organ-age research outcome (not available)
+src/server/twin/scenarios.ts    scenarios-0.2: adjustable assumptions, records used, size of change, uncertainty, causation note
+src/app/app/risk                /app/risk (Risk and research)
+```
