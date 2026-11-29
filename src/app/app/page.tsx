@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ClarityScoreCard } from "@/components/features/clarity-score-card";
 import { Companion } from "@/components/features/companion";
+import { loadSnapshot } from "@/server/insights/snapshot";
+import { activeDays, calculateClarityScore, scoreTrend } from "@/server/score/clarity-score";
 import { loadPageData } from "@/server/session";
 
 export const metadata: Metadata = { title: "Home" };
@@ -14,9 +17,19 @@ function greetingFor(name: string) {
 
 async function HomeContent({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const { repo, profileId } = await loadPageData();
-  const [profile, messages, params] = await Promise.all([repo.getProfile(profileId), repo.listMessages(profileId), searchParams]);
+  const [snap, messages, params] = await Promise.all([loadSnapshot(repo, profileId), repo.listMessages(profileId), searchParams]);
   const q = typeof params.q === "string" ? params.q.slice(0, 500) : null;
-  return <Companion initialMessages={messages.slice(-12)} greeting={greetingFor(profile?.displayName ?? "there")} initialQuestion={q} />;
+  // Deterministic, calculated on read from the same snapshot the companion uses (no AI involved).
+  const today = new Date().toISOString().slice(0, 10);
+  const score = calculateClarityScore(snap, today);
+  return (
+    <Companion
+      initialMessages={messages.slice(-12)}
+      greeting={greetingFor(snap.profile.displayName)}
+      initialQuestion={q}
+      afterHero={<ClarityScoreCard result={score} trend={scoreTrend(snap, today)} activeDays={activeDays(snap.history, today)} />}
+    />
+  );
 }
 
 export default function HomePage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
