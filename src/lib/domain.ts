@@ -198,6 +198,29 @@ export interface EventRequest {
   createdAt: string;
 }
 
+/** M6: dietary pattern and exclusions. Exclusions are HARD filters on every food suggestion. */
+export type DietPattern = "none" | "vegetarian" | "vegan" | "pescatarian";
+export type FoodExclusion = "dairy" | "egg" | "gluten" | "nuts" | "peanuts" | "fish" | "shellfish" | "soy" | "sesame" | "pork" | "alcohol";
+export interface FoodPreferences {
+  pattern: DietPattern;
+  exclusions: FoodExclusion[];
+  /** Free-text dislikes, matched against meal names and ingredients (case-insensitive). */
+  dislikes: string[];
+  updatedAt: string | null;
+}
+export const DEFAULT_FOOD_PREFERENCES: FoodPreferences = { pattern: "none", exclusions: [], dislikes: [], updatedAt: null };
+
+export type MealSlot = "breakfast" | "lunch" | "dinner" | "snack";
+export interface MealLog {
+  id: string;
+  profileId: string;
+  eatenOn: string;
+  slot: MealSlot;
+  mealId: string | null;
+  description: string;
+  createdAt: string;
+}
+
 export interface TimelineNote {
   id: string;
   profileId: string;

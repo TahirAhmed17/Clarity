@@ -354,6 +354,28 @@ export const healthTimelineEvents = pgTable(
   (t) => [index("health_timeline_events_profile_idx").on(t.profileId, t.occurredAt)],
 );
 
+/* ---------------- M6: meal history (food intelligence) ---------------- */
+
+/**
+ * Meals the person logged. Free-form text or a meal idea from the curated catalogue.
+ * No calorie or nutrient values are stored: Clarity doesn't estimate them.
+ */
+export const mealLogs = pgTable(
+  "meal_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+    eatenOn: date("eaten_on").notNull(),
+    slot: text("slot").notNull(),
+    /** Catalogue meal id when chosen from Clarity's ideas, otherwise null. */
+    mealId: text("meal_id"),
+    description: text("description").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("meal_logs_profile_idx").on(t.profileId, t.eatenOn)],
+);
+
+export type MealLogRow = typeof mealLogs.$inferSelect;
 export type ProfileRow = typeof profiles.$inferSelect;
 export type DocumentRow = typeof documents.$inferSelect;
 export type BiomarkerRow = typeof biomarkers.$inferSelect;

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { buildSeedDataset } from "@/data/synthetic/dataset";
+import { DEFAULT_FOOD_PREFERENCES } from "@/lib/domain";
 import type {
   ActionHistoryEntry,
   ActionPlan,
@@ -13,8 +14,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric,
-} from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog } from "@/lib/domain";
 import type { HealthRepository, NewDocument } from "./repository";
 import { applyCorrection } from "../biomarkers/correction";
 
@@ -37,6 +37,8 @@ export class SeedRepository implements HealthRepository {
   private history: ActionHistoryEntry[] = [];
   private eventRequests: EventRequest[] = [];
   private timeline: TimelineNote[] = [];
+  private foodPrefs = new Map<string, FoodPreferences>();
+  private meals: MealLog[] = [];
   private readonly data = buildSeedDataset();
 
   constructor() {
@@ -278,8 +280,30 @@ export class SeedRepository implements HealthRepository {
     return this.timeline.filter((t) => t.profileId === profileId);
   }
 
+  async getFoodPreferences(profileId: string) {
+    return this.foodPrefs.get(profileId) ?? { ...DEFAULT_FOOD_PREFERENCES };
+  }
+
+  async setFoodPreferences(profileId: string, prefs: Omit<FoodPreferences, "updatedAt">) {
+    const saved = { ...prefs, updatedAt: new Date().toISOString() };
+    this.foodPrefs.set(profileId, saved);
+    return saved;
+  }
+
+  async addMealLog(profileId: string, entry: Pick<MealLog, "eatenOn" | "slot" | "mealId" | "description">) {
+    const row: MealLog = { id: randomUUID(), profileId, ...entry, createdAt: new Date().toISOString() };
+    this.meals.push(row);
+    return row;
+  }
+
+  async listMealLogs(profileId: string) {
+    return this.meals.filter((m) => m.profileId === profileId).sort((a, b) => b.eatenOn.localeCompare(a.eatenOn) || b.createdAt.localeCompare(a.createdAt));
+  }
+
   async deleteProfileHealthData(profileId: string) {
     const keep = <T extends { profileId: string }>(rows: T[]) => rows.filter((r) => r.profileId !== profileId);
+    this.meals = keep(this.meals);
+    this.foodPrefs.delete(profileId);
     this.documents = keep(this.documents);
     this.biomarkers = keep(this.biomarkers);
     this.wearables = keep(this.wearables);

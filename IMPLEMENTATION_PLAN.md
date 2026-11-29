@@ -79,9 +79,21 @@ Approved by the product owner on 2026-11-29.
 
 **Stop at the M5 checkpoint for approval before M6.**
 
-## M6 — Digital twin and food intelligence (future)
+## M6 — Digital twin and food intelligence (branch `feature/m6-digital-twin-food`, stacked on M5 / PR #8)
 
-A structured digital health twin that **references** canonical records (no duplicate store), explicit grounded relationships, a 3D view reading the same model with a non-3D fallback, a scenario-exploration foundation with visible assumptions, and preference-aware, evidence-backed food intelligence.
+Approved by the product owner on 2026-11-29.
+
+| Phase | Delivered | Where |
+| --- | --- | --- |
+| M6.1 Digital twin | One profile-scoped model built on read; it **references** canonical records (biomarker and document ids) with provenance, freshness and stale flags. No twin table. | `server/twin/digital-twin.ts`, [docs/digital-twin-architecture.md](docs/digital-twin-architecture.md) |
+| M6.2 Relationships | Every link has a ground (definition, record link, curated evidence, documented theme mapping, your-data association) and a basis; a test rejects dangling links | same |
+| M6.3 3D twin | `/app/twin` reuses the 3D/2D `BodyMap` and reads only from the model: linked measurements, how they connect to the person, why they belong to a system, whole-body signals. The 2D fallback is tested. | `components/twin/twin-explorer.tsx`, `app/app/twin` |
+| M6.4 Scenarios | Three "what if" views: your data / assumption / published evidence / not predicted. No projected values (tested). | `server/twin/scenarios.ts` |
+| M6.5 Food intelligence | 19 SAMPLE meal ideas; hard dietary filters; evidence-backed reasons; cholesterol goal focus only; lab results add context, never a diet; alternatives, a 3-day plan, a shopping list without quantities, meal history. **One new table, `meal_logs`, with owner-only RLS; preferences live in the existing `profiles.preferences`.** | `server/food/engine.ts`, `data/food/catalogue.ts`, `app/app/food`, `/api/food/*`, [docs/food-intelligence-methodology.md](docs/food-intelligence-methodology.md) |
+
+**Migration note:** M6 adds `meal_logs` and its RLS policy (`20261129160722_meal_logs.sql`, `20261129160729_rls_meal_logs.sql`). Both are additive. They reach the hosted Supabase project only when this work merges into `main`.
+
+**Stop at the M6 checkpoint for approval before M7.**
 
 ## M7 — Advanced preventive intelligence (future, research-led)
 

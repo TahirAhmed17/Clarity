@@ -64,3 +64,12 @@ No schema changes. The Clarity Score and its 7-day trend are calculated on read 
 ## M5
 
 No schema changes. Change detection, correlations and biological-age eligibility are computed on read from `biomarkers`, `wearable_metrics`, `symptoms` and `timeline_notes`.
+
+## M6
+
+| Table / column | Purpose |
+| --- | --- |
+| `meal_logs` (`id`, `profile_id` → profiles, cascade, `eaten_on` date, `slot`, `meal_id` nullable catalogue id, `description`, `created_at`) | Meals the person logged. **No nutrition values.** Index `(profile_id, eaten_on)`. RLS: owner-only for `authenticated`. |
+| `profiles.preferences.food` (existing jsonb column) | `{ pattern, exclusions[], dislikes[], updatedAt }`. Merged with jsonb `||`, so other preference keys stay untouched. |
+
+The digital twin and the scenarios add no storage; they're built on read.
