@@ -31,7 +31,7 @@ This builds if needed, starts the app on **http://localhost:3200** with syntheti
 | # | Where | Do | Say (in your own words) |
 | --- | --- | --- | --- |
 | 1 | Landing `/` | Let the intro play. Scroll slowly through "How it works". | "People get a PDF and 'mostly normal'. Clarity turns that into one clear next move." The orb follows you; each step lights up in turn. |
-| 2 | **Try Clarity Now** → Home | Point at the orb. | The orb is the companion. It listens, thinks and answers. |
+| 2 | **Try Clarity Now** → Home | Point at the orb, then the **Clarity Score** and **Worth checking**. Open *Why this score?* | The score is experimental and calculated by rules, not by the AI. Missing data is left out, never counted as normal, and flagged results always sit beside it. |
 | 3 | Home | **Add blood report** → `synthetic-blood-report.pdf` | Watch the *Report read* card: 21 results, 5 outside the lab's range. Markers glide to where each value sits. Ranges come from **this lab**, not generic tables. |
 | 4 | Home (the answer) | Read the next move. Open "What I noticed, the evidence, and the limits". Click one source link. | Safety first: flagged results go to a GP before any lifestyle tip. Every claim cites a checked public source. It never diagnoses and never gives a dose. |
 | 5 | Home | Ask: *"Why am I tired in the afternoons?"* | Follow-up questions use the same evidence and data. |
@@ -41,7 +41,9 @@ This builds if needed, starts the app on **http://localhost:3200** with syntheti
 | 9 | Discover | Show an event's *Why you*. Click **Check what may be relevant**. | Supplements are only suggested as a category, never with a dose, and wait for review. |
 | 10 | `/doctor` | Sign in with the access code. Approve vitamin D with a dose. | A simulated reviewer workspace, clearly labelled. Only a reviewer can set a dose, and it's access-controlled. |
 | 11 | Discover → Timeline | Show the approved suggestion, then the timeline. | Every item shows its provenance: extracted, calculated, AI, or your own input. |
-| 12 | Profile | Point at *Your records*, corrections and *Delete*. | Your data, your call: correct, export or delete. |
+| 12 | Plan → **Generate doctor-ready summary** | Show the page, then **Print or save as PDF**. | One page to take to an appointment, built from your records, with simulated reviews labelled. |
+| 13 | Chat (mock) | Tap a suggestion chip. | The same companion in a WhatsApp-style skin. It's clearly a mock, not connected to WhatsApp. |
+| 14 | Profile | Point at *Your records*, corrections and *Delete*. | Your data, your call: correct, export or delete. |
 
 ## If something goes wrong
 

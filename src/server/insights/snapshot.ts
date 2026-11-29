@@ -7,14 +7,15 @@ import type { HealthRepository } from "../data/repository";
 export async function loadSnapshot(repo: HealthRepository, profileId: string) {
   const profile = await repo.getProfile(profileId);
   if (!profile) throw new Error("Profile not found");
-  const [biomarkers, wearables, symptoms, history] = await Promise.all([
+  const [biomarkers, wearables, symptoms, history, documents] = await Promise.all([
     repo.listBiomarkers(profileId),
     repo.listWearableMetrics(profileId),
     repo.listSymptoms(profileId),
     repo.listActionHistory(profileId),
+    repo.listDocuments(profileId), // source names for flagged results and the doctor summary (M4)
   ]);
   const context = buildHealthContext({ profile, biomarkers, wearables, symptoms });
-  return { profile, biomarkers, wearables, symptoms, history, context };
+  return { profile, biomarkers, wearables, symptoms, history, documents, context };
 }
 
 export type Snapshot = Awaited<ReturnType<typeof loadSnapshot>>;

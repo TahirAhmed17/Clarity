@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EvidenceList } from "@/components/features/evidence-list";
 import { PostButton } from "@/components/features/post-button";
-import { Badge, Card, Disclaimer, EmptyState, PageHeader, ProvenanceTag, TidePanel } from "@/components/ui/primitives";
+import { Badge, ButtonLink, Card, Disclaimer, EmptyState, PageHeader, ProvenanceTag, TidePanel } from "@/components/ui/primitives";
 import type { PlanActionItem } from "@/lib/domain";
 import { evidenceRefs } from "@/server/evidence/refs";
 import { loadPageData } from "@/server/session";
@@ -49,7 +49,17 @@ async function PlanContent() {
   const [plan, history] = await Promise.all([repo.getActivePlan(profileId), repo.listActionHistory(profileId)]);
   if (!plan) {
     return (
-      <EmptyState title="No plan yet" action={<PostButton url="/api/plan" label="Create my plan" pendingLabel="Building your plan…" />}>
+      <EmptyState
+        title="No plan yet"
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <PostButton url="/api/plan" label="Create my plan" pendingLabel="Building your plan…" />
+            <ButtonLink href="/app/doctor-summary" variant="secondary">
+              Generate doctor-ready summary
+            </ButtonLink>
+          </div>
+        }
+      >
         Clarity picks one next move from your results, goals, symptoms and wearable data, plus up to three small supporting actions.
       </EmptyState>
     );
@@ -60,7 +70,12 @@ async function PlanContent() {
         <p className="text-sm text-ink-soft">
           Plan for {plan.planDate}, chosen by Clarity&apos;s recommendation rules from your data
         </p>
-        <PostButton url="/api/plan" label="Refresh plan" variant="secondary" pendingLabel="Refreshing…" />
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/app/doctor-summary" variant="soft">
+            Generate doctor-ready summary
+          </ButtonLink>
+          <PostButton url="/api/plan" label="Refresh plan" variant="secondary" pendingLabel="Refreshing…" />
+        </div>
       </div>
       <ActionCard planId={plan.id} action={plan.primaryAction} primary />
       <div className="grid gap-4 md:grid-cols-3">
