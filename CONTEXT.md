@@ -6,12 +6,14 @@ Read this first when resuming work. Keep it current.
 
 A hybrid AI companion and health intelligence dashboard. You talk to a conversational orb and get structured results. Philosophy: do the complexity behind the scenes and show **one clear next move**, with understandable evidence and room to explore.
 
-## Where we are (2026-11-27)
+## Where we are (2026-11-29)
 
-- Repo: `TahirAhmed17/Clarity`. M1 and M2 are merged ([PR #1](https://github.com/TahirAhmed17/Clarity/pull/1), [PR #2](https://github.com/TahirAhmed17/Clarity/pull/2)). M3 is open as [PR #3](https://github.com/TahirAhmed17/Clarity/pull/3) → `main`.
-- **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run against that project when a PR merges into `main`. M1 and M2 migrations are live there (8, verified 2026-11-27). M3 adds `biomarker_corrections`, applied on merge.
-- The product owner builds continuously but **merges and deployments need their explicit approval**.
-- **Next:** M4 and M5 are proposed in IMPLEMENTATION_PLAN.md. The brief defines only M1–M3, so confirm their scope with the product owner.
+- Repo: `TahirAhmed17/Clarity`. M1–M3 and the motion pass are merged (PRs #1–#4).
+- **Open stack (merge in order):** [#5](https://github.com/TahirAhmed17/Clarity/pull/5) demo readiness, then [#6](https://github.com/TahirAhmed17/Clarity/pull/6) Playwright + CI, then the M4 PR (branch `feature/m4-health-intelligence`).
+- **M4 is built and waiting at its checkpoint** (scope set by the product owner on 2026-11-29: Clarity Score, WhatsApp-style mock, doctor-ready summary, access-control review, AI and offline verification). **M5–M7 are documented, not started**, and need explicit approval.
+- **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run when a PR merges into `main`. All 9 migrations are live (verified 2026-11-27). **M4 adds no migrations.**
+- The product owner builds continuously, but **merges and deployments need their explicit approval**. Hosting is on hold (demo runs locally).
+- **AI keys:** none configured. Gemini and LingSante are unverified; the offline mock is what runs.
 - **Local data caution:** the local Docker database contains a real lab report the product owner uploaded while testing. Never reset that database, and never display or copy its values. Test with `DATA_MODE=seed` (synthetic only).
 
 ## Confirmed product decisions (from the brief)
@@ -64,3 +66,18 @@ Hybrid companion + dashboard · orb + structured results · contextual interpret
 | Number parsing distinguishes thousands from decimal commas | A real report showed `11,860` stored as 11.86 |
 | The reviewer gate uses a signed cookie plus an access code (not Supabase Auth yet) | Restricts the simulated workspace now; real clinician identity is M4.1 |
 | One shared PGlite per test file, reset between tests | Fixes the intermittent memory-exhaustion failures |
+
+## M4 decisions
+
+| Decision | Why |
+| --- | --- |
+| Clarity Score is computed **on read** from `loadSnapshot()`; no score table | Same inputs always give the same score, with no migration. The 7-day trend is recalculated and labelled as such, not presented as history. |
+| Lab areas split by each biomarker's **primary** system | No result counts twice in the composite |
+| Steps, HRV and resting HR are **shown, not scored** | There's no verified universal target in the evidence catalogue; inventing one would be false precision |
+| Sleep uses the 7-hour adult guidance already in the catalogue (MedlinePlus, NHLBI) | The only wearable rule with a source Clarity already cites |
+| Flagged results sit **beside** the score at the same visual weight | A good composite must never hide an out-of-range result |
+| "Active days" instead of a streak | A rest day never resets anything; no gamification |
+| The WhatsApp mock is a second skin on `/api/ai/respond` and the same thread | No second AI backend or conversation store |
+| The doctor summary only rearranges existing data (snapshot, view-model, score `flagged`, plan, reviews) | No new interpretation or AI text in a document a clinician reads |
+| Fail-closed member guard instead of half-built auth | Real sign-in is a larger change; until then a production database deployment can't leak the shared profile |
+| Home composer is in flow until a conversation starts | It covered the score and flags on first view |

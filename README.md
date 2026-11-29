@@ -37,6 +37,15 @@ Demo flow:
 
 To test with synthetic data only, even when a database is configured: `DATA_MODE=seed npm run dev`.
 
+**Presenting a demo:** `npm run demo` builds if needed, starts a production server on http://localhost:3200 with synthetic data only, warms up the embedding model and AI engine, and pre-renders every page. Between run-throughs use **Profile → Reset demo**. The full walkthrough, fallbacks and likely questions are in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
+## M4 features
+
+- **Clarity Score** on Home: an experimental, deterministic 0–100 overview with an area breakdown, coverage, an honest 7-day trend, and *Why this score?*. Out-of-range results are always listed beside it. See [docs/clarity-score-methodology.md](docs/clarity-score-methodology.md).
+- **Chat (mock)** at `/app/whatsapp`: the companion in a WhatsApp-style skin. It's not connected to WhatsApp.
+- **Doctor-ready summary** at `/app/doctor-summary` (from Plan): one printable A4 page.
+- **Member access guard:** there's no member sign-in yet, so a production server that isn't in seed mode refuses member data unless `ALLOW_SHARED_DEMO_PROFILE=true`. See SECURITY.md.
+
 ## Using Supabase
 
 ```bash
@@ -52,8 +61,11 @@ Migrations (including Row Level Security) live in `supabase/migrations/`, which 
 | Script | Purpose |
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js |
+| `npm run demo` | One-command demo: build, start on :3200 in seed mode, warm up, pre-render (`--port`, `--rebuild`, `--database`) |
 | `npm run check` | typecheck + lint + tests |
 | `npm test` | Vitest suite (includes migrations on in-process Postgres via PGlite) |
+| `npm run test:e2e` | Build, then run the Playwright walkthrough of the demo script (seed mode, mock AI, port 3300) |
+| `npm run e2e` | The Playwright walkthrough against the existing build |
 | `npm run db:verify` | Apply migrations + seed to PGlite and print table counts (no credentials needed) |
 | `npm run db:generate` | Generate a migration after editing `src/server/db/schema.ts` |
 | `npm run db:migrate` / `db:seed` | Apply migrations / seed to `DATABASE_URL` |
@@ -62,8 +74,13 @@ Migrations (including Row Level Security) live in `supabase/migrations/`, which 
 | `npm run eval:engines` | Evaluate AI engines on identical synthetic cases |
 | `npm run samples:generate` | Regenerate the synthetic PDF, Apple Health XML and invalid fixtures |
 
+## Continuous integration
+
+Every push to `main` and every pull request runs [.github/workflows/ci.yml](.github/workflows/ci.yml): typecheck, lint, the Vitest suite, a production build, and the Playwright walkthrough. CI uses synthetic seed data and the offline mock engine, so it needs no secrets. If the walkthrough fails, the Playwright report and traces are attached to the run.
+
 ## Documentation
 
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — how to present the demo
 - [CONTEXT.md](CONTEXT.md) — project brain: decisions, constraints, current state
 - [ARCHITECTURE.md](ARCHITECTURE.md) — structure, service boundaries, flows
 - [DATA_MODEL.md](DATA_MODEL.md) — schema and rationale
