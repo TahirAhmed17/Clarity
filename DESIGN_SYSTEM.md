@@ -16,6 +16,7 @@ Direction: premium, bright, organic, editorial, calm. **Not** a blue-purple AI d
 | `mint` / `mint-soft` / `sage` | #C2E8CC / #E6F5EA / #A9C4B2 | Palette B — positive surfaces |
 | `lime` / `lime-ink` | #AAD253 / #4D6B12 | Palette B — goals, highlights |
 | `coral` / `coral-soft` / `coral-ink` | #EA7C6A / #FBE6E1 / #A9412F | Palette C (accent only) — attention, SAMPLE/synthetic labels |
+| `cobalt` / `cobalt-ink` | #2F56E0 / #2443B8 | M4: electric accent, used **only** at the end of the Clarity Score ring gradient (lime → teal → cobalt) |
 | `peach`, `stone` / `stone-ink` | #F6C9B4, #ECE6DF / #6A5F55 | Palette C — warm neutrals, "unknown" states |
 
 Rules:
@@ -84,3 +85,9 @@ Validator result: lightness band, chroma floor, CVD ΔE 10.9 and contrast ≥ 3:
 | --- | --- | --- | --- |
 | Orb | R3F shader sphere | CSS gradient orb (same 5 states) | No WebGL, 3D off, reduced motion |
 | Body map | Stylised primitive figure, drag to rotate | 2D SVG silhouette, same markers | Same |
+
+## M4 components
+
+- **Clarity Score card**: a ring (12px stroke, rounded cap, lime → teal → cobalt gradient; a dashed grey ring and "—" when there isn't enough data), area rows with thin bars (`chart-mark`), stone badges for *Not enough data*, *Data too old* and *Shown, not scored*, and a `<details>` explanation. It sits next to **Worth checking** (coral-soft panel), which has the same visual weight, so the score never outranks a flag.
+- **Chat (mock)**: a phone frame (`ink` bezel, `mist-soft` screen, `teal-ink` header, white and `mint` bubbles). A coral pill states it's a mock.
+- **Doctor-ready summary**: a print-first document (A4, 12 mm margins, 9.5pt body, uppercase section rules, table for flagged results). App chrome carries `data-print-hide`.

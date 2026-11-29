@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Orb, type OrbState } from "@/components/orb/orb";
 import { Button } from "@/components/ui/primitives";
 import type { ChatMessage } from "@/lib/domain";
@@ -45,7 +45,18 @@ async function upload(endpoint: string, file: File) {
   return j;
 }
 
-export function Companion({ initialMessages, greeting, initialQuestion }: { initialMessages: ChatMessage[]; greeting: string; initialQuestion?: string | null }) {
+export function Companion({
+  initialMessages,
+  greeting,
+  initialQuestion,
+  afterHero,
+}: {
+  initialMessages: ChatMessage[];
+  greeting: string;
+  initialQuestion?: string | null;
+  /** Server-rendered content shown under the greeting (the Clarity Score on Home). */
+  afterHero?: ReactNode;
+}) {
   const [turns, setTurns] = useState<Turn[]>(() => fromHistory(initialMessages));
   const [question, setQuestion] = useState("");
   const [orb, setOrb] = useState<OrbState>("idle");
@@ -151,6 +162,8 @@ export function Companion({ initialMessages, greeting, initialQuestion }: { init
         </div>
       </section>
 
+      {afterHero}
+
       {turns.length > 0 && (
         <ol className="flex flex-col gap-6" aria-label="Conversation">
           <AnimatePresence initial={false}>
@@ -175,7 +188,8 @@ export function Companion({ initialMessages, greeting, initialQuestion }: { init
       )}
       <div ref={endRef} />
 
-      <div className="sticky bottom-20 z-10 lg:bottom-6">
+      {/* In flow until a conversation starts (so it never covers the score and flags), then sticky on larger screens. */}
+      <div className={turns.length > 0 ? "z-10 sm:sticky sm:bottom-20 lg:bottom-6" : "z-10"}>
         <form
           className="rounded-[1.75rem] bg-white/95 p-3 shadow-[var(--shadow-soft)] ring-1 ring-line backdrop-blur"
           onSubmit={(e) => {

@@ -43,20 +43,48 @@ Work proceeds M1 → M2 → M3. The product owner asked (2026-11-27) to continue
 | M3.9 Landing | Editorial hero with the orb; one GSAP scroll moment (desktop only); features, FAQ, sample profile, CTA to `/app` | `app/page.tsx`, `components/landing/` |
 | M3.10 Testing | See TESTING.md, M3 section | — |
 
-## M4 — Production readiness (proposed by Claude; the brief defines only M1–M3)
+## Between M3 and M4 (open PRs)
 
-1. **Supabase Auth**: real member sign-in; replace `getCurrentProfileId()`; reviewer role from a profile/claim instead of a shared access code.
-2. **Rate limiting** on AI, upload and auth routes (shared store, not in-memory).
-3. **OCR** behind the existing `OcrProvider` interface, once the provider is chosen (Gemini or tesseract.js).
-4. **Apple Health `export.zip`** with streaming upload for large exports.
-5. **Security headers / CSP** and a GitHub Actions CI (typecheck, lint, tests, build).
+| Work | PR | State |
+| --- | --- | --- |
+| Motion pass | [#4](https://github.com/TahirAhmed17/Clarity/pull/4) | Merged |
+| Demo readiness (`npm run demo`, warm-up, Reset demo, demo script) and walkthrough fixes | [#5](https://github.com/TahirAhmed17/Clarity/pull/5) | Open, stacked on the motion branch |
+| Playwright walkthrough + GitHub Actions CI | [#6](https://github.com/TahirAhmed17/Clarity/pull/6) | Open, stacked on #5 |
 
-## M5 — Quality and launch preparation (proposed by Claude)
+## M4 — Useful, explainable, reliable (branch `feature/m4-health-intelligence`, stacked on #6)
 
-1. Accessibility audit (axe plus manual keyboard and screen-reader pass) and performance budget (three.js chunk, LCP).
-2. End-to-end smoke test (Playwright) of the synthetic journey.
-3. Error monitoring hooks (no health payloads), operational runbook.
-4. Vercel configuration and env checklist. **No deployment without the product owner's approval.**
+Scope set by the product owner on 2026-11-29. This replaces the earlier proposed M4/M5 ("production readiness"), whose items move to *Later* below.
+
+| Phase | Delivered | Where |
+| --- | --- | --- |
+| M4.1 Clarity Score | Deterministic, versioned (`clarity-score-0.1-experimental`), 0–100 or *insufficient data*. Six areas, of which five are scored; coverage, confidence and freshness are shown; missing data is never zero or normal; flagged results sit beside the score; a 7-day trend recalculated on read and labelled as such; active days instead of a streak; *Why this score?* with the real arithmetic. No migration. | `src/server/score/`, `components/features/clarity-score-card.tsx`, [docs/clarity-score-methodology.md](docs/clarity-score-methodology.md) |
+| M4.2 WhatsApp-style mock | `/app/whatsapp`: phone frame, bubbles, typing state, follow-up chips from the answer, error state, visible *not connected to WhatsApp* label. Reuses `/api/ai/respond` and the same stored thread as Home. | `app/app/whatsapp`, `components/features/whatsapp-chat.tsx` |
+| M4.3 Doctor-ready summary | `/app/doctor-summary`, linked from Plan: flagged results with range, earlier value and source; within-range and not-compared results; self-reported symptoms and goals; the plan; supplement review status (labelled simulated); records used; sources. Print CSS; **one A4 page** for the standard synthetic case (checked by Playwright). | `server/summary/`, `app/app/doctor-summary` |
+| M4.4 Access control | Audit in SECURITY.md. New fail-closed guard: a production server on a real database refuses member data (503) until member sign-in exists, unless `ALLOW_SHARED_DEMO_PROFILE=true`. `/app` error boundary. | `server/auth/member-access.ts`, `server/session.ts` |
+| M4.5 AI and offline verification | Offline seed mode was verified end to end. Gemini and LingSante are **unverified** because no keys are configured; `npm run eval:engines` reports them as skipped. | TESTING.md |
+
+**Stop at the M4 checkpoint for approval before M5.**
+
+## M5 — Preventive health intelligence (future; needs approval)
+
+Improve Organ Intelligence (no organ scores), longitudinal change detection (compatible units, noise, stale data), an evidence-backed correlation engine (association, never causation), experimental Biological Age only with an eligible, documented method (otherwise withheld), and a preventive insights view.
+
+## M6 — Digital twin and food intelligence (future)
+
+A structured digital health twin that **references** canonical records (no duplicate store), explicit grounded relationships, a 3D view reading the same model with a non-3D fallback, a scenario-exploration foundation with visible assumptions, and preference-aware, evidence-backed food intelligence.
+
+## M7 — Advanced preventive intelligence (future, research-led)
+
+Validated risk tools only, with eligibility, versioning and documented methodology; organ-age only if a suitable validated model exists; scenario exploration with assumptions and uncertainty; experimental and validated features kept visibly separate.
+
+## Later: production readiness (moved from the earlier M4/M5 proposal)
+
+1. **Supabase Auth** for members, plus a reviewer role from a profile or claim; this removes the shared demo profile and the M4.4 guard.
+2. Shared-store rate limiting on AI, upload and auth routes.
+3. OCR behind `OcrProvider`, once the provider is chosen.
+4. Apple Health `export.zip` with streaming upload.
+5. Security headers and CSP.
+6. Accessibility audit and performance budget; error monitoring (no health payloads); runbook; Vercel setup (no deployment without approval).
 
 ## Cross-cutting items before any real user data or public deploy
 

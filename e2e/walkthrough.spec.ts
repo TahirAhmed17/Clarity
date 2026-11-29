@@ -35,6 +35,7 @@ test("1. landing introduces Clarity and leads into the app", async ({ page }) =>
 
 test("2–5. home: upload report and wearable export, get one next move, ask a follow-up", async ({ page }) => {
   await page.goto("/app");
+  await page.waitForLoadState("networkidle"); // hydrated before choosing a file
   await page.getByLabel("Add blood report").setInputFiles(REPORT);
   await expect(page.getByText("Read synthetic-blood-report.pdf")).toBeVisible();
   await expect(page.getByText("1 result had no usable range, so it wasn't compared.")).toBeVisible();
@@ -57,6 +58,7 @@ test("2–5. home: upload report and wearable export, get one next move, ask a f
 
 test("bad files get a specific message", async ({ page }) => {
   await page.goto("/app");
+  await page.waitForLoadState("networkidle"); // hydrated before choosing a file
   await page.getByLabel("Add blood report").setInputFiles("samples/invalid/not-a-pdf.pdf");
   await expect(page.getByText("This file doesn't look like a valid PDF.")).toBeVisible();
   await page.getByLabel("Add blood report").setInputFiles("samples/invalid/scanned-no-text.pdf");

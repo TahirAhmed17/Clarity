@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "clarity-seed-dev",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set DATA_MODE=seed&& set AI_ENGINE=mock&& npx next dev -p 3201"],
+      "port": 3201
     }
   ]
 }

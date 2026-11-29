@@ -39,6 +39,13 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 
 **Presenting a demo:** `npm run demo` builds if needed, starts a production server on http://localhost:3200 with synthetic data only, warms up the embedding model and AI engine, and pre-renders every page. Between run-throughs use **Profile → Reset demo**. The full walkthrough, fallbacks and likely questions are in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
+## M4 features
+
+- **Clarity Score** on Home: an experimental, deterministic 0–100 overview with an area breakdown, coverage, an honest 7-day trend, and *Why this score?*. Out-of-range results are always listed beside it. See [docs/clarity-score-methodology.md](docs/clarity-score-methodology.md).
+- **Chat (mock)** at `/app/whatsapp`: the companion in a WhatsApp-style skin. It's not connected to WhatsApp.
+- **Doctor-ready summary** at `/app/doctor-summary` (from Plan): one printable A4 page.
+- **Member access guard:** there's no member sign-in yet, so a production server that isn't in seed mode refuses member data unless `ALLOW_SHARED_DEMO_PROFILE=true`. See SECURITY.md.
+
 ## Using Supabase
 
 ```bash

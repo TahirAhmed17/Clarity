@@ -56,3 +56,7 @@ Enums: `profile_role`, `document_kind`, `document_status`, `record_source`, `sug
 Not tables, by design: `biomarker_definitions`, `organ_systems` and `biomarker_organ_mappings` are versioned reference data in `src/server/biomarkers/definitions.ts` and `src/server/systems/organ-systems.ts`.
 
 pgvector is installed in the `extensions` schema (Supabase convention; it's on the roles' search_path).
+
+## M4
+
+No schema changes. The Clarity Score and its 7-day trend are calculated on read from existing records (`biomarkers`, `wearable_metrics`, `action_history`), and the doctor-ready summary also reads `documents`, `action_plans` and `supplement_suggestions`. If score history ever needs to be stored for reproducibility, it would need a table with the methodology version per row. That isn't needed yet.
