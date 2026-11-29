@@ -60,3 +60,7 @@ pgvector is installed in the `extensions` schema (Supabase convention; it's on t
 ## M4
 
 No schema changes. The Clarity Score and its 7-day trend are calculated on read from existing records (`biomarkers`, `wearable_metrics`, `action_history`), and the doctor-ready summary also reads `documents`, `action_plans` and `supplement_suggestions`. If score history ever needs to be stored for reproducibility, it would need a table with the methodology version per row. That isn't needed yet.
+
+## M5
+
+No schema changes. Change detection, correlations and biological-age eligibility are computed on read from `biomarkers`, `wearable_metrics`, `symptoms` and `timeline_notes`.
