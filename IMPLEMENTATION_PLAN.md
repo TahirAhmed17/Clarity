@@ -108,6 +108,19 @@ Approved by the product owner on 2026-11-29. Research-led; **no new numbers were
 
 No migrations. **Stop at the M7 checkpoint.**
 
+## Local review (after M7, 2026-11-29)
+
+Hosted locally (production build, `npm run demo`, seed mode) and every page reviewed at desktop and phone widths.
+
+| Change | Why |
+| --- | --- |
+| **Digital twin merged into Body**: connections per system, whole-body signals and scenarios now sit on `/app/body`; `/app/twin` redirects | Two pages with the same body map and per-system markers |
+| **Risk and research merged into Preventive**: validated tools, risk factors, and *Age estimates* (biological and organ age together); `/app/risk` redirects | It repeated biological age, trends and organ systems from Preventive |
+| **Grouped navigation**: *Your health / Go further / Your records / Demos*; on phones, 4 tabs plus **More** | 12 flat items on desktop; on phones 7 pages were unreachable |
+| **Synthetic wearables anchored to yesterday** (28 days); tests pin 2026-10-20 / 14 days via env | The demo showed "Data too old" everywhere; sleep couldn't be scored and correlations had too few days |
+| Timeline now includes **value corrections** and **logged meals** | They were missing from the shared history |
+| Launcher pre-renders all 14 pages; wearable change text uses whole steps and thousands separators | Small polish found while reviewing |
+
 ## Later: production readiness (moved from the earlier M4/M5 proposal)
 
 1. **Supabase Auth** for members, plus a reviewer role from a profile or claim; this removes the shared demo profile and the M4.4 guard.

@@ -276,3 +276,40 @@ export function danglingRelationships(twin: DigitalHealthTwin) {
   return twin.relationships.filter((r) => !exists.has(nodeKey(r.from)) || !exists.has(nodeKey(r.to)));
 }
 
+
+export interface LabelledRelationship {
+  from: string;
+  to: string;
+  ground: RelationGround;
+  basis: string;
+}
+
+/** Human-readable name for any node in the twin. */
+export function nodeLabel(twin: DigitalHealthTwin, n: NodeRef): string {
+  if (n.type === "biomarker") return twin.clinicalSignals.find((c) => (c.code ?? c.name) === n.id)?.name ?? n.id;
+  if (n.type === "system") return twin.organSystems.find((s) => s.id === n.id)?.name ?? n.id;
+  if (n.type === "wearable") return twin.wearableSignals.find((w) => w.metric === n.id)?.label ?? n.id;
+  if (n.type === "symptom") return `Symptom: ${twin.symptoms.find((s) => s.id === n.id)?.description ?? n.id}`;
+  if (n.type === "goal") return `Goal: ${twin.goals.find((g) => g.id === n.id)?.text ?? n.id}`;
+  if (n.type === "action") return `Plan step: ${twin.recommendations.find((a) => a.id === n.id)?.title ?? n.id}`;
+  if (n.type === "theme") return `Theme: ${n.id}`;
+  return n.id;
+}
+
+/**
+ * For each organ system: the person-level links (its measured markers → themes → the symptoms,
+ * goals and plan steps on those themes), labelled for display. Used by the Body page.
+ */
+export function systemConnections(twin: DigitalHealthTwin): Record<string, LabelledRelationship[]> {
+  const label = (r: Relationship): LabelledRelationship => ({ from: nodeLabel(twin, r.from), to: nodeLabel(twin, r.to), ground: r.ground, basis: r.basis });
+  return Object.fromEntries(
+    twin.organSystems.map((s) => {
+      const signalKeys = new Set(twin.clinicalSignals.filter((c) => c.systems.includes(s.id)).map((c) => `biomarker:${c.code ?? c.name}`));
+      const themes = new Set(twin.relationships.filter((r) => signalKeys.has(nodeKey(r.from)) && r.to.type === "theme").map((r) => nodeKey(r.to)));
+      const links = twin.relationships.filter(
+        (r) => (signalKeys.has(nodeKey(r.from)) && r.to.type === "theme") || (themes.has(nodeKey(r.to)) && ["symptom", "goal", "action"].includes(r.from.type)),
+      );
+      return [s.id, links.map(label)];
+    }),
+  );
+}

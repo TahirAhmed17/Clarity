@@ -23,6 +23,20 @@ npm run bench:retrieval # needs local Supabase + Qdrant on :6333
 npm run eval:engines    # engine evaluation; engines without keys are reported as skipped
 ```
 
+## Recorded results — local review (2026-11-29, production build on localhost, seed mode)
+
+**Hosting:** `npm run demo` runs a production server at http://localhost:3200, with synthetic data only, and pre-renders all 14 pages. The local Clarity database (Docker, port 55322) has every migration, including `meal_logs` (checked read-only: version list only), so `npm run demo -- --database` would also work. I didn't browse database mode, because that database holds the owner's real report.
+
+**Automated sweep before the changes:** 16 routes × (1280 px, 390 px): all 200, no console errors, no horizontal overflow, no controls without an accessible name, no images without alt text. The problems found were structural (see IMPLEMENTATION_PLAN.md, *Local review*).
+
+| Check after the changes | Result |
+| --- | --- |
+| `npm run check` | ✅ **129 / 129** (+3: seed date anchoring and pinning; corrections and meals on the timeline) |
+| Playwright, all specs | ✅ **29 / 29** (+3 navigation: grouped sidebar, mobile More sheet with Escape and navigation, old URLs redirect; M6 and M7 specs updated to the merged pages) |
+| Demo with current synthetic data | Clarity Score now includes sleep (4 of 5 areas, 85%); wearable changes describe the current week; patterns use 27–28 aligned days, and one labelled association appears (steps ↔ sleep that night) |
+
+Screenshots: `artifacts/local-review/`.
+
 ## Recorded results — M7 (2026-11-29, Windows 11, Node 22.17, synthetic data only)
 
 **Baseline before M7** (branch `feature/m6-digital-twin-food`): 119/119 Vitest and 23/23 Playwright locally; PR #9's CI on GitHub was green.

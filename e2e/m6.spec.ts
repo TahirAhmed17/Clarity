@@ -25,12 +25,13 @@ test.beforeAll(async ({ request }) => {
   expect((await request.post("/api/plan")).ok()).toBeTruthy();
 });
 
-test("digital twin: system view from the model, grounded links, and a scenario with no prediction", async ({ page }) => {
+test("digital twin (on Body): grounded links per system, whole-body signals, and a scenario with no prediction", async ({ page }) => {
+  // The old /app/twin address still works: it redirects to the merged Body page.
   await page.goto("/app/twin");
-  await expect(page.getByRole("heading", { name: "Your digital twin", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/body$/);
+  await expect(page.getByRole("heading", { name: "Your body, system by system", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: /^Liver/ }).click();
-  await expect(page.locator("#twin-system")).toHaveText("Liver");
-  await expect(page.getByText(/synthetic-blood-report\.pdf · 2 results/).first()).toBeVisible();
+  await expect(page.locator("#system-title")).toHaveText("Liver");
   const links = page.getByRole("heading", { name: "How it connects to you" }).locator("..");
   await expect(links.getByText("Curated evidence").first()).toBeVisible();
   await expect(links.getByText(/What you described mentions energy|Your goal mentions energy/).first()).toBeVisible();
@@ -50,14 +51,14 @@ test("digital twin: system view from the model, grounded links, and a scenario w
 });
 
 test("digital twin: the 2D fallback shows the same systems and stays usable without WebGL", async ({ page }) => {
-  await page.goto("/app/twin");
+  await page.goto("/app/body");
   await page.evaluate(() => localStorage.setItem("clarity:display-preferences", JSON.stringify({ reduceMotion: false, visuals3d: false })));
   await page.reload();
   await expect(page.locator("svg[aria-label='Body map']")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.getByRole("button", { name: /^Kidneys/ }).click();
-  await expect(page.locator("#twin-system")).toHaveText("Kidneys");
-  await expect(page.getByText(/Not measured yet: .*Urine albumin:creatinine ratio/)).toBeVisible();
+  await expect(page.locator("#system-title")).toHaveText("Kidneys");
+  await expect(page.getByText(/Urine albumin:creatinine ratio/).first()).toBeVisible();
   await page.evaluate(() => localStorage.removeItem("clarity:display-preferences"));
 });
 
@@ -105,7 +106,7 @@ test("food: hard dietary filters, evidence-backed reasons, plan and shopping lis
 
 test("mobile: the twin and food pages fit a 390px screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/app/twin", "/app/food"]) {
+  for (const path of ["/app/body", "/app/food"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const { scrollW, innerW } = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth }));

@@ -23,7 +23,7 @@ test("preventive page on the starting data: honest about stale wearables and wit
   await expect(page.getByRole("heading", { name: "Preventive insights", level: 1 })).toBeVisible();
   await expect(page.getByText(/Nothing has changed enough to highlight/)).toBeVisible();
   await expect(page.getByText("Data too old").first()).toBeVisible();
-  await expect(page.getByText("No estimate shown")).toBeVisible();
+  await expect(page.getByText("No biological age shown")).toBeVisible();
   await expect(page.getByText(/Missing \d of 9 required markers/)).toBeVisible();
   await expect(page.getByText(/not evidence that one causes the other|No clear pattern|Not enough matching days/).first()).toBeVisible();
   // Never a biological-age number anywhere on the page.
