@@ -7,6 +7,8 @@ import { EvidenceList, type EvidenceRef } from "@/components/features/evidence-l
 import { Badge, RangeBadge } from "@/components/ui/primitives";
 import type { SystemId } from "@/data/evidence/catalogue";
 import type { LabChangeKind } from "@/server/preventive/changes";
+import type { LabelledRelationship } from "@/server/twin/digital-twin";
+import { ConnectionList } from "@/components/twin/twin-sections";
 import type { SystemInsight } from "@/server/systems/organ-systems";
 
 /** Evidence is resolved to display references on the server, so the corpus never ships to the browser. */
@@ -14,6 +16,8 @@ export type SystemView = Omit<SystemInsight, "evidence"> & {
   refs: EvidenceRef[];
   /** M5.2 classification of each marker's latest change, keyed by code. */
   changes: Record<string, { kind: LabChangeKind; summary: string; basis: string; stale: boolean }>;
+  /** Digital twin: how this system's markers connect to the person's symptoms, goals and plan. */
+  connections: LabelledRelationship[];
 };
 
 const CHANGE_LABEL: Record<LabChangeKind, string> = {
@@ -152,6 +156,11 @@ export function BodyExplorer({ insights, today }: { insights: SystemView[]; toda
           <div>
             <h3 className="mb-2 font-display text-lg">Not measured</h3>
             <p className="text-sm text-ink-soft">{s.missing.length ? s.missing.map((m) => m.name).join(", ") : "Everything mapped to this system was measured."}</p>
+          </div>
+          <div className="sm:col-span-2">
+            <h3 className="mb-1 font-display text-lg">How it connects to you</h3>
+            <p className="mb-2 text-xs text-ink-faint">From your digital twin. Every link shows what it&apos;s based on; Clarity doesn&apos;t invent links.</p>
+            <ConnectionList items={s.connections} empty="Nothing you've told Clarity links to this system yet." />
           </div>
           <div>
             <h3 className="mb-2 font-display text-lg">What this can&apos;t tell you</h3>

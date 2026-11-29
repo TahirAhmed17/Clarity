@@ -157,7 +157,20 @@ function mulberry32(seed: number) {
   };
 }
 
-/** 14 days of daily wearable aggregates ending on the given day. */
+/**
+ * Synthetic wearables end YESTERDAY by default, so a demo never shows a month-old week as "current".
+ * Tests pin the series with SEED_ANCHOR_DATE / SEED_WEARABLE_DAYS (vitest.config.ts, playwright.config.ts).
+ * The values come from a fixed seed either way; only the dates move.
+ */
+export function seedWearableEndDay(now = new Date()) {
+  return process.env.SEED_ANCHOR_DATE || new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10);
+}
+export function seedWearableDays() {
+  const n = Number(process.env.SEED_WEARABLE_DAYS);
+  return Number.isInteger(n) && n > 0 ? n : 28;
+}
+
+/** Daily wearable aggregates (default 14 days) ending on the given day. */
 export function generateWearableSeries(profileId: string, endDay = "2026-10-20", days = 14): WearableMetric[] {
   const rand = mulberry32(42);
   const end = new Date(`${endDay}T00:00:00Z`);
@@ -339,7 +352,7 @@ export function buildSeedDataset() {
     profiles: [demoProfile, demoReviewer],
     historicalReport,
     biomarkers: reportToBiomarkers(historicalReport, DEMO_PROFILE_ID),
-    wearableMetrics: generateWearableSeries(DEMO_PROFILE_ID),
+    wearableMetrics: generateWearableSeries(DEMO_PROFILE_ID, seedWearableEndDay(), seedWearableDays()),
     symptoms: demoSymptoms,
     supplementCatalogue,
     events: sampleEvents,

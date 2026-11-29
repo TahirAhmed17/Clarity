@@ -37,7 +37,7 @@ Demo flow:
 
 To test with synthetic data only, even when a database is configured: `DATA_MODE=seed npm run dev`.
 
-**Presenting a demo:** `npm run demo` builds if needed, starts a production server on http://localhost:3200 with synthetic data only, warms up the embedding model and AI engine, and pre-renders every page. Between run-throughs use **Profile → Reset demo**. The full walkthrough, fallbacks and likely questions are in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+**Presenting a demo:** `npm run demo` (or `npm run demo -- --rebuild` after pulling) builds if needed, starts a production server on http://localhost:3200 with synthetic data only, warms up the embedding model and AI engine, and pre-renders every page. Between run-throughs use **Profile → Reset demo**. The full walkthrough, fallbacks and likely questions are in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## M4 features
 
@@ -53,12 +53,12 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 
 ## M6 features
 
-- **Digital twin** at `/app/twin`: one connected map of your records (3D or 2D), where every link shows its basis, plus "what if" scenarios that never predict numbers.
+- **Digital twin** on the Body page (`/app/body`; `/app/twin` redirects there): one connected map of your records (3D or 2D), where every link shows its basis, plus "what if" scenarios that never predict numbers.
 - **Food** at `/app/food`: meal ideas that respect your dietary pattern and exclusions, with sources; a 3-day plan, a shopping list and meal history. No calorie counting.
 
 ## M7 features
 
-- **Risk and research** at `/app/risk`: which validated risk tools exist, what they'd need, and why Clarity doesn't calculate them (eligibility, unverified equations, licence), with the risk factors it can see instead. Organ age is explained as not available. Scenarios on the twin are now adjustable, with uncertainty and the records used.
+- **Risk and research** on the Preventive page (`/app/preventive`; `/app/risk` redirects there): which validated risk tools exist, what they'd need, and why Clarity doesn't calculate them (eligibility, unverified equations, licence), with the risk factors it can see instead. Organ age is explained as not available. Scenarios on the twin are now adjustable, with uncertainty and the records used.
 
 ## Using Supabase
 

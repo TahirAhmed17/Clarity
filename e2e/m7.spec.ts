@@ -24,9 +24,11 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("risk and research: professional guidance first, tools not calculated with reasons, factors shown instead", async ({ page }) => {
+  // The old /app/risk address redirects to the merged Preventive page.
   await page.goto("/app/risk");
-  await expect(page.getByRole("heading", { name: "Risk and research", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Talk it through with a professional" })).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/preventive/);
+  await expect(page.getByRole("heading", { name: "Validated risk tools" })).toBeVisible();
+  await expect(page.getByText(/a GP can also calculate a validated heart and circulation risk score with you/)).toBeVisible();
 
   for (const id of ["qrisk3", "score2", "score2-op"]) {
     const card = page.locator(`[data-tool='${id}']`);
@@ -44,14 +46,14 @@ test("risk and research: professional guidance first, tools not calculated with 
 
   await expect(page.getByTestId("organ-age").getByText("Organ age not available")).toBeVisible();
   await expect(page.getByTestId("organ-age")).toContainText("4,979 plasma proteins");
-  await expect(page.getByText(/History: none\. No estimate has ever been made/)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Longitudinal trends" }).getByText(/Ferritin|ALT/).first()).toBeVisible();
+  await expect(page.getByText(/there's no history because none was ever made/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Worth your attention" }).getByText(/Ferritin|ALT/).first()).toBeVisible();
   await shot(page, "01-risk-and-research");
   await shot(page, "02-risk-full", true);
 });
 
 test("scenarios: changing the assumption updates its size, with uncertainty and no outcome prediction", async ({ page }) => {
-  await page.goto("/app/twin");
+  await page.goto("/app/body");
   await page.getByRole("button", { name: "Sleeping longer on most nights" }).click();
   const scenario = page.getByTestId("scenario");
   await expect(scenario.getByText(/Suppose you averaged 7 hours/)).toBeVisible();
@@ -70,7 +72,7 @@ test("scenarios: changing the assumption updates its size, with uncertainty and 
 
 test("mobile: risk and research fits a 390px screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/app/risk");
+  await page.goto("/app/preventive");
   await page.waitForLoadState("networkidle");
   const { scrollW, innerW } = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth }));
   expect(scrollW).toBeLessThanOrEqual(innerW);

@@ -114,3 +114,11 @@ Hybrid companion + dashboard · orb + structured results · contextual interpret
 | Biological-age history shows "none" | No estimate was ever made; a recomputed or invented history would be fabricated |
 | Scenario "size" is behaviour arithmetic only | e.g. 54 more minutes of sleep a night, or 60 walking minutes a week; never an outcome |
 | Lab values are never converted to diagnoses for risk inputs | A raised HbA1c isn't "diabetes" |
+
+## Local review decisions (2026-11-29)
+
+| Decision | Why |
+| --- | --- |
+| One body page (Body = digital twin) and one preventive page (Preventive = risk and research) | No duplicated maps or sections; old URLs redirect |
+| Mobile "More" sheet | Every page reachable on a phone |
+| Synthetic wearables end yesterday (`SEED_ANCHOR_DATE` and `SEED_WEARABLE_DAYS` pin them in tests) | The demo shows current data; tests stay deterministic |

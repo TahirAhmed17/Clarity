@@ -188,6 +188,8 @@ export function wearableChanges(wearables: WearableMetric[], asOf: string): Wear
       return { metric, label, unit, kind: "insufficient_data", summary: `Needs at least ${CHANGE_RULES.wearableMinDays} days in each of the last two weeks (has ${recent.length} and ${previous.length}).`, recent: r, previous: p, basis };
     }
     const diff = r!.mean - p!.mean;
+    // Same precision as the metric (whole steps and beats, tenths of an hour), with thousands separators.
+    const show = (n: number) => round(n, dp).toLocaleString("en-GB");
     const notable = Math.abs(diff) > p!.sd && p!.sd > 0;
     const dir = diff > 0 ? "higher" : diff < 0 ? "lower" : "the same";
     return {
@@ -196,8 +198,8 @@ export function wearableChanges(wearables: WearableMetric[], asOf: string): Wear
       unit,
       kind: notable ? "notable" : "small",
       summary: notable
-        ? `${label} averaged ${r!.mean} ${unit} this week, ${round(Math.abs(diff), dp)} ${dir} than the week before (${p!.mean}), more than your usual day-to-day spread (±${p!.sd}).`
-        : `${label} averaged ${r!.mean} ${unit}, close to the week before (${p!.mean}); the difference is within your usual day-to-day spread (±${p!.sd}).`,
+        ? `${label} averaged ${show(r!.mean)} ${unit} this week, ${show(Math.abs(diff))} ${dir} than the week before (${show(p!.mean)}), more than your usual day-to-day spread (±${show(p!.sd)}).`
+        : `${label} averaged ${show(r!.mean)} ${unit}, close to the week before (${show(p!.mean)}); the difference is within your usual day-to-day spread (±${show(p!.sd)}).`,
       recent: r,
       previous: p,
       basis,

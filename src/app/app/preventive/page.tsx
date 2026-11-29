@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { EvidenceList } from "@/components/features/evidence-list";
 import { Badge, ButtonLink, Card, Disclaimer, PageHeader, ProvenanceTag, TidePanel } from "@/components/ui/primitives";
+import { OrganAgeCard, RiskFactors, RiskTools } from "@/components/preventive/risk-sections";
 import { loadSnapshot } from "@/server/insights/snapshot";
+import { assessRisk } from "@/server/risk/registry";
 import type { LabChange, WearableChange } from "@/server/preventive/changes";
 import { buildPreventiveView } from "@/server/preventive/dashboard";
 import { loadPageData } from "@/server/session";
@@ -58,7 +60,9 @@ function LabRow({ l }: { l: LabChange }) {
 async function PreventiveContent() {
   const { repo, profileId } = await loadPageData();
   const [snap, notes] = await Promise.all([loadSnapshot(repo, profileId), repo.listTimelineNotes(profileId)]);
-  const v = buildPreventiveView(snap, notes, new Date().toISOString().slice(0, 10));
+  const today = new Date().toISOString().slice(0, 10);
+  const v = buildPreventiveView(snap, notes, today);
+  const risk = assessRisk(snap.profile, snap.biomarkers, today);
   const bigLabs = v.changes.labs.filter((l) => l.kind === "crossed_range" || l.kind === "notable");
   const otherLabs = v.changes.labs.filter((l) => l.kind !== "crossed_range" && l.kind !== "notable");
   const bio = v.biologicalAge;
@@ -75,7 +79,11 @@ async function PreventiveContent() {
           <Link href="/app/insights" className="font-semibold underline">
             Insights
           </Link>
-          . Nothing on this page replaces talking it through with a professional.
+          . Nothing on this page replaces talking it through with a professional: a GP can also calculate a validated heart and circulation risk score with you.{" "}
+          <Link href="/app/doctor-summary" className="font-semibold underline">
+            Prepare a doctor-ready summary
+          </Link>
+          .
         </p>
       )}
 
@@ -214,13 +222,22 @@ async function PreventiveContent() {
         </ul>
       </Section>
 
-      <Section title="Biological age" intro="An experimental module. Clarity only shows an estimate when a documented, verified method fits your data. Right now it doesn't show a number.">
+      <Section id="risk-tools" title="Validated risk tools" intro={risk.note}>
+        <RiskTools risk={risk} />
+      </Section>
+
+      <Section id="risk-factors" title="Risk factors Clarity can see" intro="Shown instead of an estimate. Each is compared only with the range your lab printed.">
+        <RiskFactors risk={risk} />
+      </Section>
+
+      <Section id="age-estimates" title="Age estimates" intro="Experimental and research modules. Clarity only shows an estimate when a documented, verified method fits your data. Right now neither shows a number, and there's no history because none was ever made.">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="coral">Experimental</Badge>
             <Badge tone="neutral">{bio.status === "not_eligible" ? "Not available for your data" : "Inputs complete · estimate withheld"}</Badge>
           </div>
-          <p className="mt-3 font-display text-2xl text-ink">No estimate shown</p>
+          <p className="mt-3 font-display text-2xl text-ink">No biological age shown</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-soft">
             {bio.reasons.map((r) => (
               <li key={r}>{r}</li>
@@ -271,6 +288,8 @@ async function PreventiveContent() {
             </ul>
           </details>
         </Card>
+        <OrganAgeCard />
+        </div>
       </Section>
 
       <Section title="Information that would help" intro="Adding these would make the picture more complete. Anything not measured is unknown, not normal.">
