@@ -58,7 +58,8 @@ async function main() {
   const server = spawn("npx", ["next", "start", "-p", String(port)], {
     stdio: ["ignore", "pipe", "inherit"],
     shell: isWin,
-    env: { ...process.env, ...(useDatabase ? {} : { DATA_MODE: "seed" }) },
+    // --database: the server acts as the shared demo profile on a real database, so opt in explicitly.
+    env: { ...process.env, ...(useDatabase ? { ALLOW_SHARED_DEMO_PROFILE: "true" } : { DATA_MODE: "seed" }) },
   });
   server.stdout?.on("data", () => {}); // keep the pipe drained; health checks report readiness
   const stop = () => {

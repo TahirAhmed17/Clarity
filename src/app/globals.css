@@ -44,6 +44,10 @@
   --color-chart-band: #dcf0e2;
   --color-chart-grid: #e3eae8;
 
+  /* M4: electric cobalt — used sparingly (the Clarity Score ring gradient end, focus of the score). */
+  --color-cobalt: #2f56e0;
+  --color-cobalt-ink: #2443b8;
+
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
@@ -219,5 +223,30 @@ html[data-reduce-motion="true"] *::after {
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---- Print (M4.3 doctor-ready summary) ---- */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000;
+  }
+  * {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
   }
 }

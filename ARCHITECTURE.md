@@ -144,3 +144,19 @@ src/server/biomarkers/correction user corrections that keep the original reading
 Rule kept from M2: client components never import server modules (only `import type`), so the evidence corpus and embeddings never ship to the browser. Server pages resolve evidence into display references first.
 
 New routes: `PATCH /api/biomarkers/[id]`, `DELETE /api/documents/[id]`, `GET /api/messages`, `POST|DELETE /api/doctor/session`.
+
+## M4 additions
+
+```
+src/server/score/clarity-score.ts   deterministic, versioned Clarity Score + recalculated trend + active days (pure)
+src/server/summary/doctor-summary.ts doctor-ready summary assembled from snapshot + view-model + plan + reviews (pure assembly)
+src/server/auth/member-access.ts    fail-closed guard for the shared demo profile on production databases
+src/components/features/            clarity-score-card, whatsapp-chat, print-button
+src/app/app/whatsapp                WhatsApp-style mock (client skin on /api/ai/respond)
+src/app/app/doctor-summary          printable summary (print CSS in globals.css, data-print-hide on app chrome)
+src/app/app/error.tsx               safe error boundary for /app pages
+```
+
+`loadSnapshot()` now also loads the profile's documents, which give flagged results and the summary their source names. It remains the single profile-scoped load for the intelligence layer.
+
+Separation of responsibilities (unchanged and enforced): deterministic services calculate (ranges, score, trend, recommendations), the `Retriever` finds sources, and the `AIEngine` only explains. The score, the summary and the trend never call an AI engine.

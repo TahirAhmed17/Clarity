@@ -29,7 +29,7 @@
 ## Known gaps (tracked)
 
 - **No authentication yet (M1).** Every request acts as the synthetic demo profile. Supabase Auth must be wired in, and `getCurrentProfileId()` replaced, before any real user data is accepted, and before any public deployment.
-- The `/doctor` route is not role-restricted yet (M3.8).
+- ~~The `/doctor` route is not role-restricted yet~~: done in M3.8.
 - No rate limiting on `/api/ai/respond` or the upload routes (needed before deployment).
 - `drizzle-kit` dev dependency carries a moderate `esbuild` dev-server advisory (not part of the runtime bundle).
 
@@ -55,3 +55,26 @@
 - **Per-file deletion** removes the document and every record derived from it, in one transaction.
 - **Display preferences** live only in the browser (localStorage, guarded) and contain no health data.
 - **Remaining gap:** member authentication is still the synthetic demo profile (M4.1, Supabase Auth). The shared reviewer code is a demo mechanism, not clinician identity.
+
+## M4 access-control review (2026-11-29)
+
+Verified against the code, not earlier documents.
+
+| Area | Finding |
+| --- | --- |
+| Member identity | **No member sign-in.** `getCurrentProfileId()` returns the synthetic demo profile for every request. It's the only place member routes and pages get a profile id (all 14 member API routes and every `/app` page use it). |
+| Database access | The server connects with `DATABASE_URL` as the owner role, so **RLS doesn't apply to server queries**. Isolation relies on the profile-scoped repository: every user-scoped method takes `profileId`, and writes by id (correct a value, delete a file, update a plan step) also filter by `profile_id`. |
+| RLS | All 15 tables have RLS enabled. The policies are tested on Postgres as the `authenticated` role (`tests/data.test.ts`): users see only their own rows, can't write into another profile, and anonymous users see nothing. This is protection in depth, for future direct client access. |
+| Reviewer | `/doctor` and `/api/doctor/*` require the signed session **and** the `reviewer` role. The reviewer can only list suggestions submitted for review (with the profile's display name and the rationale) and act on them by id. There's no reviewer access to biomarkers, documents or messages. |
+| Privileged credentials | No service-role key is used anywhere. The only `NEXT_PUBLIC_` variable is the brand endorsement switch. |
+| Uploads | Unchanged and verified: size limits, magic bytes, XML root check, duplicate hash per profile, sanitised filenames. |
+| New M4 pages | `/app/whatsapp` and `/app/doctor-summary` load data only through `loadPageData()`, so they're profile-scoped. A unit test checks that another profile's records never appear in the summary. |
+| Demo reset | Always allowed in seed mode. In database mode, only with `DEMO_RESET_ALLOWED=true`. |
+
+**Change in M4: fail-closed guard** (`src/server/auth/member-access.ts`).
+- **What it does:** when `NODE_ENV=production` and `DATA_MODE` isn't `seed`, member routes return **503 `member_access_not_configured`** and `/app` pages show a safe error. Identity is resolved before any data access.
+- **When it doesn't apply:** seed mode and local development are unaffected.
+- **Deliberate opt-in:** `ALLOW_SHARED_DEMO_PROFILE=true` (set automatically by `npm run demo -- --database`).
+- **How it was verified:** with unit tests, and on a production build with `DATA_MODE=auto` falling back to seed. The real local database was never contacted.
+
+**Still a blocker for real users or any public deployment:** member authentication (Supabase Auth mapping `auth.uid()` → `profiles.auth_user_id`), plus rate limiting. Clarity is **not production-ready** for real health data.
