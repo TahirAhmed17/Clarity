@@ -46,6 +46,11 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 - **Doctor-ready summary** at `/app/doctor-summary` (from Plan): one printable A4 page.
 - **Member access guard:** there's no member sign-in yet, so a production server that isn't in seed mode refuses member data unless `ALLOW_SHARED_DEMO_PROFILE=true`. See SECURITY.md.
 
+## M5 features
+
+- **Preventive insights** at `/app/preventive`: what changed (judged against stated yardsticks), patterns in your own daily data (association only), the biological-age eligibility (no number is shown; see [docs/biological-age-methodology.md](docs/biological-age-methodology.md)), and the missing information worth adding.
+- **Body**: completeness per system, and each result's history and change classification.
+
 ## Using Supabase
 
 ```bash

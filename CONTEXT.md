@@ -10,7 +10,7 @@ A hybrid AI companion and health intelligence dashboard. You talk to a conversat
 
 - Repo: `TahirAhmed17/Clarity`. M1–M3 and the motion pass are merged (PRs #1–#4).
 - **Open stack (merge in order):** [#5](https://github.com/TahirAhmed17/Clarity/pull/5) demo readiness, then [#6](https://github.com/TahirAhmed17/Clarity/pull/6) Playwright + CI, then the M4 PR (branch `feature/m4-health-intelligence`).
-- **M4 is built and waiting at its checkpoint** (scope set by the product owner on 2026-11-29: Clarity Score, WhatsApp-style mock, doctor-ready summary, access-control review, AI and offline verification). **M5–M7 are documented, not started**, and need explicit approval.
+- **M4 was approved on 2026-11-29** (PR #7). **M5 is built and waiting at its checkpoint** (branch `feature/m5-preventive-intelligence`, stacked on #7). **M6–M7 are documented, not started**, and need explicit approval.
 - **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run when a PR merges into `main`. All 9 migrations are live (verified 2026-11-27). **M4 adds no migrations.**
 - The product owner builds continuously, but **merges and deployments need their explicit approval**. Hosting is on hold (demo runs locally).
 - **AI keys:** none configured. Gemini and LingSante are unverified; the offline mock is what runs.
@@ -81,3 +81,13 @@ Hybrid companion + dashboard · orb + structured results · contextual interpret
 | The doctor summary only rearranges existing data (snapshot, view-model, score `flagged`, plan, reviews) | No new interpretation or AI text in a document a clinician reads |
 | Fail-closed member guard instead of half-built auth | Real sign-in is a larger change; until then a production database deployment can't leak the shared profile |
 | Home composer is in flow until a conversation starts | It covered the score and flags on first view |
+
+## M5 decisions
+
+| Decision | Why |
+| --- | --- |
+| **No biological-age number** | Levine 2018 (Table 1) and Liu 2018 print different glucose and RDW coefficients and conversion constants, and the definitive Supplement 1 couldn't be retrieved. A guessed formula would be a fabricated result. Eligibility is fully implemented, so adding the verified equation later is a small change. |
+| Lab change judged against a share of the lab's range width | Verified biological-variation data (needed for reference change values) isn't in the repo. The proxy is stated next to every result. |
+| Correlations: fixed pairs, Spearman, seeded permutations, Bonferroni, ≥ 14 days | Few, pre-specified tests limit false discoveries; the output is deterministic and testable |
+| Correlation text from fixed templates only, with a causal-wording test | Association must never read as causation |
+| No new tables | Everything is computed on read from existing records |

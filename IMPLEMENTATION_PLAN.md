@@ -65,9 +65,19 @@ Scope set by the product owner on 2026-11-29. This replaces the earlier proposed
 
 **Stop at the M4 checkpoint for approval before M5.**
 
-## M5 — Preventive health intelligence (future; needs approval)
+## M5 — Preventive health intelligence (branch `feature/m5-preventive-intelligence`, stacked on M4 / PR #7)
 
-Improve Organ Intelligence (no organ scores), longitudinal change detection (compatible units, noise, stale data), an evidence-backed correlation engine (association, never causation), experimental Biological Age only with an eligible, documented method (otherwise withheld), and a preventive insights view.
+Approved by the product owner on 2026-11-29.
+
+| Phase | Delivered | Where |
+| --- | --- | --- |
+| M5.1 Organ Intelligence | Extends the existing Body view, with no organ scores. It adds: a core-markers completeness meter; the latest-results date and age; each result expands to its history sparkline and the M5.2 change classification, with the yardstick it was judged against; and an explicit *What this can't tell you* section. | `components/body/body-explorer.tsx`, `app/app/body` |
+| M5.2 Change detection | Labs: moved across the lab range, notable (≥ 25% of the range width, or ≥ 20% of a one-sided limit), small, can't compare (different units), or measured once; stale after a year. Wearables: last week vs the one before, notable only beyond the person's own day-to-day spread; stale after 14 days. Symptoms and goal changes listed as *You told us*. | `server/preventive/changes.ts`, [docs/change-detection-methodology.md](docs/change-detection-methodology.md) |
+| M5.3 Correlations | 4 pre-registered daily pairs (including next-day lags); Spearman ρ, a seeded permutation test and Bonferroni correction; at least 14 aligned days. Wording comes from non-causal templates (tested); published guidance is kept separate. Lab results are never correlated (too few repeats). | `server/preventive/correlations.ts`, [docs/correlation-methodology.md](docs/correlation-methodology.md) |
+| M5.4 Biological age | Methodology researched from the primary papers. Phenotypic Age eligibility is enforced: 9 markers, one draw, CRP > 0, age 20–84. **No number is shown**, because the published equations disagree and the definitive supplement couldn't be verified. | `server/preventive/biological-age.ts`, [docs/biological-age-methodology.md](docs/biological-age-methodology.md) |
+| M5.5 Preventive insights | `/app/preventive`: up to 5 prioritised insights, the next move, what changed, patterns, the biological-age status and inputs, and the missing information worth adding. Each item carries provenance. | `server/preventive/dashboard.ts`, `app/app/preventive` |
+
+**Stop at the M5 checkpoint for approval before M6.**
 
 ## M6 — Digital twin and food intelligence (future)
 

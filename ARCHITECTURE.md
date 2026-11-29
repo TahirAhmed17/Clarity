@@ -160,3 +160,16 @@ src/app/app/error.tsx               safe error boundary for /app pages
 `loadSnapshot()` now also loads the profile's documents, which give flagged results and the summary their source names. It remains the single profile-scoped load for the intelligence layer.
 
 Separation of responsibilities (unchanged and enforced): deterministic services calculate (ranges, score, trend, recommendations), the `Retriever` finds sources, and the `AIEngine` only explains. The score, the summary and the trend never call an AI engine.
+
+## M5 additions
+
+```
+src/server/preventive/changes.ts         lab + wearable change classification, reported events (pure, versioned)
+src/server/preventive/correlations.ts    Spearman + permutation test + Bonferroni on day-aligned pairs (pure, seeded)
+src/server/preventive/biological-age.ts  Phenotypic Age eligibility; estimate withheld (pure)
+src/server/preventive/dashboard.ts       preventive view: prioritised insights over the services above (no new calculation)
+src/app/app/preventive                   /app/preventive
+src/components/body/body-explorer.tsx    + completeness, per-result history and change classification, limits
+```
+
+All four services are deterministic and never call an AI engine. The AI may later explain their output, but can't create values, trends, correlations or ages.
