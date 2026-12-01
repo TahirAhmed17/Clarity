@@ -78,6 +78,13 @@
       "when": 1795968449121,
       "tag": "20261129160729_rls_meal_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796095993253,
+      "tag": "20261201033313_auth_hardening",
+      "breakpoints": true
     }
   ]
 }

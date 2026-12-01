@@ -3,7 +3,7 @@ import { z } from "zod";
 import { MEAL_IDEAS } from "@/data/food/catalogue";
 import { getRepository } from "@/server/data";
 import { errorResponse, json } from "@/server/http";
-import { getCurrentProfileId } from "@/server/session";
+import { requireProfileId } from "@/server/session";
 
 const Body = z.object({
   eatenOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -17,7 +17,7 @@ export async function GET() {
   await connection();
   try {
     const repo = await getRepository();
-    return json({ meals: (await repo.listMealLogs(getCurrentProfileId())).slice(0, 50) });
+    return json({ meals: (await repo.listMealLogs((await requireProfileId()))).slice(0, 50) });
   } catch (err) {
     return errorResponse(err, "food.meals.list");
   }
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (parsed.data.eatenOn > today) return json({ error: { code: "bad_request", message: "Meals can't be logged for a future date." } }, 400);
   try {
     const repo = await getRepository();
-    const meal = await repo.addMealLog(getCurrentProfileId(), { eatenOn: parsed.data.eatenOn, slot: parsed.data.slot, mealId: idea?.id ?? null, description });
+    const meal = await repo.addMealLog((await requireProfileId()), { eatenOn: parsed.data.eatenOn, slot: parsed.data.slot, mealId: idea?.id ?? null, description });
     return json({ meal }, 201);
   } catch (err) {
     return errorResponse(err, "food.meals.add");

@@ -73,3 +73,10 @@ No schema changes. Change detection, correlations and biological-age eligibility
 | `profiles.preferences.food` (existing jsonb column) | `{ pattern, exclusions[], dislikes[], updatedAt }`. Merged with jsonb `||`, so other preference keys stay untouched. |
 
 The digital twin and the scenarios add no storage; they're built on read.
+
+## Phase 1 (accounts)
+
+- **No new tables or columns.** Accounts use the existing `profiles.auth_user_id` (unique) to link a Supabase Auth user to exactly one profile.
+- **Onboarding state** lives in `profiles.preferences.onboarding` as `{ status: "not_started" | "completed" | "skipped", at }`. It's merged with jsonb `||`, so it never overwrites the food preferences stored alongside it. Onboarding answers go into existing columns: `display_name`, `birth_year`, `sex_at_birth`, `goals` and `routine`.
+- **Migration `20261201033313_auth_hardening.sql`** (privileges and policy only, no schema change): column-level `UPDATE` grants on `profiles` for `authenticated`, revoked direct inserts on `profiles`, and a stricter insert check on `supplement_suggestions`. Generated with `drizzle-kit generate --custom`, so the Drizzle snapshot is unchanged.
+- **Where it has been applied:** only to the PGlite test databases and the isolated `clarity-e2e` test stack. It is **not** applied to the developer's local database or to production. Production picks it up when the PR merges into `main` (Supabase GitHub integration), so merging needs explicit approval.

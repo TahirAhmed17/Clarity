@@ -42,8 +42,8 @@ This builds if needed, starts the app on **http://localhost:3200** with syntheti
 | 10 | `/doctor` | Sign in with the access code. Approve vitamin D with a dose. | A simulated reviewer workspace, clearly labelled. Only a reviewer can set a dose, and it's access-controlled. |
 | 11 | Discover → Timeline | Show the approved suggestion, then the timeline. | Every item shows its provenance: extracted, calculated, AI, or your own input. |
 | 12 | Plan → **Generate doctor-ready summary** | Show the page, then **Print or save as PDF**. | One page to take to an appointment, built from your records, with simulated reviews labelled. |
-| 12b | Preventive | Show *Worth your attention*, then *Patterns* and *Biological age*. | Changes are judged against a stated yardstick. Patterns are association, not cause. The biological age is withheld on purpose, because the published formulas disagree. |
-| 12c | Digital twin → Food | Select Liver; show *How it connects to you*; open the walk scenario. On Food, tick Vegan and save. | Every link shows what it's based on; scenarios keep data, assumption, evidence and *not predicted* apart. Food ideas never break a restriction and never count calories. |
+| 12b | Preventive | Show *Worth your attention*, *Patterns*, *Validated risk tools* and *Age estimates*. | Changes are judged against a stated yardstick. Patterns are association, not cause. The biological age is withheld on purpose, because the published formulas disagree. |
+| 12c | Body → Food | On Body, select Liver; show *How it connects to you*, then scroll to *Whole-body signals* and the walk scenario. On Food, tick Vegan and save. | Every link shows what it's based on; scenarios keep data, assumption, evidence and *not predicted* apart. Food ideas never break a restriction and never count calories. |
 | 13 | Chat (mock) | Tap a suggestion chip. | The same companion in a WhatsApp-style skin. It's clearly a mock, not connected to WhatsApp. |
 | 14 | Profile | Point at *Your records*, corrections and *Delete*. | Your data, your call: correct, export or delete. |
 

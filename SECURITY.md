@@ -28,9 +28,9 @@
 
 ## Known gaps (tracked)
 
-- **No authentication yet (M1).** Every request acts as the synthetic demo profile. Supabase Auth must be wired in, and `getCurrentProfileId()` replaced, before any real user data is accepted, and before any public deployment.
+- ~~No authentication yet (M1)~~: member accounts arrived in Phase 1 (Supabase Auth). See *Phase 1: accounts* below.
 - ~~The `/doctor` route is not role-restricted yet~~: done in M3.8.
-- No rate limiting on `/api/ai/respond` or the upload routes (needed before deployment).
+- No app-level rate limiting on `/api/ai/respond` or the upload routes (needed before deployment). Auth routes rely on Supabase Auth's own rate limits (a 429 is shown as "Too many attempts").
 - `drizzle-kit` dev dependency carries a moderate `esbuild` dev-server advisory (not part of the runtime bundle).
 
 ## M2 additions
@@ -85,3 +85,26 @@ Verified against the code, not earlier documents.
 - `/api/food/*` validates input with zod, resolves the profile through `getCurrentProfileId()` (so the M4.4 guard applies), refuses future dates and unknown meal ids, and stores no nutrition data.
 - Food preferences and meal history are included in the data export and removed by *Delete my health data*.
 - Dietary exclusions are hard filters; the UI says Clarity can't check product labels.
+
+## Phase 1: accounts (Supabase Auth, 2026-12-01)
+
+| Area | How it works |
+| --- | --- |
+| Modes (`server/auth/mode.ts`) | `demo` (seed data, no accounts) · `supabase` (`SUPABASE_URL` + `SUPABASE_ANON_KEY` set: real accounts) · `shared_profile` (a development database without accounts; the legacy single-user mode) · `misconfigured` (a production database without accounts: member data is refused with 503). |
+| Sessions | `@supabase/ssr` on the **server only**. Every auth call (sign-in, sign-up, code exchange, OTP verify, password update) runs in a route handler, and the session lives in HTTP-only, `SameSite=Lax` cookies (`Secure` in production). PKCE flow. No auth token or key reaches page JavaScript, and the variables have no `NEXT_PUBLIC_` prefix. No service-role key is used anywhere. |
+| Identity check | `getUser()` (validated by the Auth server), never `getSession()` alone. Resolved once per request (`server/auth/identity.ts`). The proxy refreshes the session and blocks signed-out requests before any page or API runs: pages redirect to `/sign-in?next=…`, APIs return 401. |
+| Profile mapping | One profile per auth user through the existing unique `profiles.auth_user_id`: `INSERT … ON CONFLICT DO NOTHING`, then select. Safe under concurrent first requests (tested). New profiles are `role=member`, `is_synthetic=false`, and start empty. They never see demo data. |
+| Wrong backing store | A signed-in user on a server whose data isn't the database gets 503, never the seed data. |
+| Redirects | `next` is accepted only for `/app`, `/app/*`, `/onboarding` and `/reset-password`. Protocol-relative URLs, backslashes, CR/LF and absolute URLs are rejected (unit and e2e tested). Email and OAuth links are built from `APP_URL`, never from the request's `Host`. |
+| Enumeration | Sign-in failures give one generic message. Sign-up and forgot-password give the same answer whether or not the email has an account. |
+| Errors and logs | Users see short codes mapped to friendly text, never provider error text. Logs record only the event and an error code, never email addresses, tokens or passwords. |
+| Google | Starts on the server (`/api/auth/google`), and the code verifier is kept in an HTTP-only cookie. Clarity never stores Google tokens. The button is hidden unless `GOOGLE_AUTH_ENABLED=true`. |
+| Demo reset | Disabled (403) whenever accounts are on. |
+| Sign-out | POST only (a form, not a link), local scope, then a 303 redirect to `/sign-in`. |
+
+**RLS hardening** (migration `20261201033313_auth_hardening.sql`). The server still connects as the owner role, so RLS protects direct Data API access with a user's own token.
+- `profiles`: `authenticated` may update only `display_name`, `birth_year`, `sex_at_birth`, `goals`, `routine`, `preferences` and `updated_at`, never `role`, `auth_user_id` or `is_synthetic` (no self-promotion to reviewer). Direct profile inserts are revoked: profiles are created by the server.
+- `supplement_suggestions`: a user's insert must be `pending`, with every reviewer field empty (no self-approval).
+- Tested on PGlite as `authenticated` and `anon` across 11 tables (`tests/auth.phase1.test.ts`). The test fails if the `revoke` is removed.
+
+**Not yet:** app-level rate limiting; MFA; account deletion (the health-data delete exists, the auth user remains); a reviewer role from a profile claim (the reviewer workspace still uses its access code).

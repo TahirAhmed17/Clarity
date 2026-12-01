@@ -198,6 +198,20 @@ export interface EventRequest {
   createdAt: string;
 }
 
+/** Phase 1: first-time onboarding. Stored in profiles.preferences.onboarding (no new column). */
+export interface OnboardingState {
+  status: "not_started" | "completed" | "skipped";
+  at: string | null;
+}
+
+/** Phase 1: the Supabase Auth identity a profile is created for (only what's needed). */
+export interface AuthIdentity {
+  authUserId: string;
+  email: string | null;
+  /** From the provider (e.g. Google full name), used only as the initial display name. */
+  name: string | null;
+}
+
 /** M6: dietary pattern and exclusions. Exclusions are HARD filters on every food suggestion. */
 export type DietPattern = "none" | "vegetarian" | "vegan" | "pescatarian";
 export type FoodExclusion = "dairy" | "egg" | "gluten" | "nuts" | "peanuts" | "fish" | "shellfish" | "soy" | "sesame" | "pork" | "alcohol";

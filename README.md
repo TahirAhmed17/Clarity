@@ -12,7 +12,8 @@ Clarity is a personal health intelligence companion. It turns blood reports, wea
 - **M1 Foundation** ✅ ([PR #1](https://github.com/TahirAhmed17/Clarity/pull/1))
 - **M2 Health intelligence** ✅: curated evidence, pgvector retrieval, biomarker validation, organ systems, recommendations, supplements (simulated review), events, timeline
 - **M3 Premium experience** ✅: 3D signature orb, conversational home, biomarker cards and charts, 3D body map, corrections and per-file deletion, restricted reviewer workspace, editorial landing page
-- **M4 / M5**: proposed (production readiness, quality and launch prep); see IMPLEMENTATION_PLAN.md
+- **M4–M7** ✅: Clarity Score, preventive intelligence, digital twin and food, risk and research
+- **Phase 1 Accounts** (in review): Supabase sign-up, sign-in, email verification, password reset, Google via Supabase, onboarding, protected routes. See [Accounts](#accounts-phase-1)
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [TESTING.md](TESTING.md) (actual results) and [CONTEXT.md](CONTEXT.md).
 
@@ -37,7 +38,7 @@ Demo flow:
 
 To test with synthetic data only, even when a database is configured: `DATA_MODE=seed npm run dev`.
 
-**Presenting a demo:** `npm run demo` builds if needed, starts a production server on http://localhost:3200 with synthetic data only, warms up the embedding model and AI engine, and pre-renders every page. Between run-throughs use **Profile → Reset demo**. The full walkthrough, fallbacks and likely questions are in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+**Presenting a demo:** `npm run demo` (or `npm run demo -- --rebuild` after pulling) builds if needed, starts a production server on http://localhost:3200 with synthetic data only, warms up the embedding model and AI engine, and pre-renders every page. Between run-throughs use **Profile → Reset demo**. The full walkthrough, fallbacks and likely questions are in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## M4 features
 
@@ -53,12 +54,12 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 
 ## M6 features
 
-- **Digital twin** at `/app/twin`: one connected map of your records (3D or 2D), where every link shows its basis, plus "what if" scenarios that never predict numbers.
+- **Digital twin** on the Body page (`/app/body`; `/app/twin` redirects there): one connected map of your records (3D or 2D), where every link shows its basis, plus "what if" scenarios that never predict numbers.
 - **Food** at `/app/food`: meal ideas that respect your dietary pattern and exclusions, with sources; a 3-day plan, a shopping list and meal history. No calorie counting.
 
 ## M7 features
 
-- **Risk and research** at `/app/risk`: which validated risk tools exist, what they'd need, and why Clarity doesn't calculate them (eligibility, unverified equations, licence), with the risk factors it can see instead. Organ age is explained as not available. Scenarios on the twin are now adjustable, with uncertainty and the records used.
+- **Risk and research** on the Preventive page (`/app/preventive`; `/app/risk` redirects there): which validated risk tools exist, what they'd need, and why Clarity doesn't calculate them (eligibility, unverified equations, licence), with the risk factors it can see instead. Organ age is explained as not available. Scenarios on the twin are now adjustable, with uncertainty and the records used.
 
 ## Using Supabase
 
@@ -104,3 +105,16 @@ Every push to `main` and every pull request runs [.github/workflows/ci.yml](.git
 - [SECURITY.md](SECURITY.md) — health-data safety and security controls
 - [docs/EVIDENCE.md](docs/EVIDENCE.md) — curated evidence sources
 - [docs/RETRIEVAL_BENCHMARK.md](docs/RETRIEVAL_BENCHMARK.md) — pgvector vs Qdrant
+
+## Accounts (Phase 1)
+
+With `SUPABASE_URL` and `SUPABASE_ANON_KEY` set (and `DATA_MODE` using the database), Clarity requires sign-in and gives each account its own empty profile. Without them, it keeps running as before: the synthetic demo in seed mode, or the local single-user mode on a development database.
+
+Supabase dashboard settings for a real project:
+1. **Authentication → URL Configuration:** Site URL = `APP_URL`; Redirect URLs include `APP_URL/auth/callback` and `APP_URL/auth/confirm`.
+2. **Authentication → Providers → Email:** keep *Confirm email* on.
+3. **Google (optional):** create an OAuth client in Google Cloud Console (authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`), enter its client ID and secret under *Providers → Google*, then set `GOOGLE_AUTH_ENABLED=true`.
+4. **Optional, for opening email links on another device:** change the confirm-signup and reset-password templates to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup` (or `type=recovery`).
+5. Apply the migrations (`npm run db:migrate`) so the RLS hardening in `20261201033313_auth_hardening.sql` is in place.
+
+Test accounts end to end locally with `npm run e2e:auth:stack` and `npm run test:e2e:auth` (see TESTING.md).

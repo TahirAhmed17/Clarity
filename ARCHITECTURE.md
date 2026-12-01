@@ -195,3 +195,24 @@ src/server/risk/organ-age.ts    organ-age research outcome (not available)
 src/server/twin/scenarios.ts    scenarios-0.2: adjustable assumptions, records used, size of change, uncertainty, causation note
 src/app/app/risk                /app/risk (Risk and research)
 ```
+
+## Phase 1 additions (accounts)
+
+```
+Browser ──► proxy.ts (Node) ── supabase mode: refresh the session, getUser()
+              │                  signed out → /sign-in?next=… (pages) · 401 (APIs)
+              ▼
+     /sign-in, /sign-up, /forgot-password, /reset-password   (app/(auth)/: server pages + small client forms)
+     /api/auth/{sign-in,sign-up,sign-out,forgot-password,reset-password,google}   (route handlers, PKCE)
+     /auth/callback (code exchange) · /auth/confirm (token-hash OTP)
+              │
+              ▼
+     destinationAfterSignIn() → findOrCreateProfileForAuthUser() → /onboarding (first time) or the safe `next`
+     /onboarding → POST /api/onboarding {complete|skip} → profile columns + preferences.onboarding
+```
+
+- `server/auth/mode.ts`: resolves the auth mode from the environment, plus `safeNext()`.
+- `server/auth/supabase.ts`: server and proxy Supabase clients with cookie adapters.
+- `server/auth/identity.ts`: `resolveIdentity()` (once per request, always at request time) → `{kind: demo | shared | user, profileId}`. `requireProfileId()` replaces the old `getCurrentProfileId()` in all 14 member API routes.
+- `server/session.ts`: `loadPageData()` redirects signed-out users to `/sign-in` and new users to `/onboarding`.
+- `components/shell/account-area.tsx`: the header shows the demo badge, "Local single-user mode", or the account email and a Sign out button.

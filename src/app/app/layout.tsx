@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BottomNav, SideNav } from "@/components/shell/nav";
 import { StatusChip } from "@/components/shell/status-chip";
-import { Disclaimer, SyntheticBadge } from "@/components/ui/primitives";
+import { AccountArea } from "@/components/shell/account-area";
+import { Disclaimer } from "@/components/ui/primitives";
 import { BRAND, getBrandEndorsement } from "@/lib/constants";
 
 function Wordmark() {
@@ -34,7 +35,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <Wordmark />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <SyntheticBadge />
+            <Suspense fallback={null}>
+              <AccountArea />
+            </Suspense>
             <Suspense fallback={null}>
               <StatusChip />
             </Suspense>

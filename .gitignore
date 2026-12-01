@@ -51,3 +51,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# isolated auth e2e Supabase stack (scripts/e2e-auth-stack.ts)
+/.e2e-supabase/

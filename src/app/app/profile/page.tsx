@@ -15,17 +15,27 @@ export const metadata: Metadata = { title: "Profile" };
 const KIND = { blood_report_pdf: "Blood report", apple_health_xml: "Apple Health export", wearable_csv: "Wearable file" } as const;
 
 async function ProfileContent() {
-  const { repo, profileId, status, env } = await loadPageData();
+  const { repo, profileId, status, env, identity } = await loadPageData();
   const [profile, documents, biomarkers] = await Promise.all([repo.getProfile(profileId), repo.listDocuments(profileId), repo.listBiomarkers(profileId)]);
   if (!profile) return null;
   const corrected = biomarkers.filter((b) => b.correction);
   const resettable = await canResetDemo(env);
+  const onboarding = identity.kind === "user" ? await repo.getOnboarding(profileId) : null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <SectionHeading eyebrow="About you" title={profile.displayName} />
         {profile.isSynthetic && <ProvenanceTag kind="synthetic" />}
+        {onboarding?.status === "skipped" && (
+          <p className="mt-4 rounded-2xl bg-mist-soft px-4 py-3 text-sm text-ink-soft">
+            You skipped setting up.{" "}
+            <a href="/onboarding" className="font-semibold text-teal-ink underline underline-offset-4">
+              Finish setting up
+            </a>{" "}
+            to add your name, goals and routine.
+          </p>
+        )}
         <h3 className="mt-6 mb-2 font-display text-lg">Goals</h3>
         <GoalsEditor initial={profile.goals} />
         <h3 className="mt-8 mb-3 font-display text-lg">Routine</h3>

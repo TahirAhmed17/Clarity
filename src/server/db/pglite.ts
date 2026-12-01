@@ -20,10 +20,17 @@ const SUPABASE_AUTH_STUB = `
     if not exists (select 1 from pg_roles where rolname = 'authenticated') then
       create role authenticated nologin;
     end if;
+    if not exists (select 1 from pg_roles where rolname = 'anon') then
+      create role anon nologin;
+    end if;
   end $$;
   -- Supabase puts extensions (pgvector) in the "extensions" schema, which is on the search_path.
   create schema if not exists extensions;
   set search_path to public, extensions;
+  -- Like Supabase: new tables are granted to the API roles by DEFAULT PRIVILEGES at creation time, so a
+  -- later migration's REVOKE (e.g. column-level limits on profiles) behaves exactly as in production.
+  grant usage on schema public, auth, extensions to authenticated, anon;
+  alter default privileges in schema public grant select, insert, update, delete on tables to authenticated, anon;
 `;
 
 /**
@@ -45,7 +52,6 @@ export async function createMigratedPglite() {
   await client.exec(SUPABASE_AUTH_STUB);
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
-  await client.exec(`grant usage on schema public, auth, extensions to authenticated;
-    grant select, insert, update, delete on all tables in schema public to authenticated;`);
+  // (Table privileges come from the default privileges set before migrating; nothing is re-granted here.)
   return { client, db: db as unknown as ClarityDb };
 }

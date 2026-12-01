@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { getRepository } from "@/server/data";
 import { errorResponse, json } from "@/server/http";
-import { getCurrentProfileId } from "@/server/session";
+import { requireProfileId } from "@/server/session";
 
 const Body = z.object({ note: z.string().trim().max(300).nullable().optional() });
 
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/events/
     const repo = await getRepository();
     const event = (await repo.listEvents()).find((e) => e.id === id);
     if (!event) return json({ error: { code: "not_found", message: "Event not found." } }, 404);
-    const profileId = getCurrentProfileId();
+    const profileId = (await requireProfileId());
     if ((await repo.listEventRequests(profileId)).some((r) => r.eventId === id && r.status !== "cancelled")) {
       return json({ error: { code: "already_requested", message: "You've already requested this one." } }, 409);
     }

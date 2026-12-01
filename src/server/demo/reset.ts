@@ -4,6 +4,7 @@ import { getDatabase, getDataStatus, getRepository, resetSeedStore, type DataSta
 import type { ClarityDb } from "../data/drizzle-repository";
 import type { HealthRepository } from "../data/repository";
 import { seedDatabase } from "../db/seed";
+import { authMode } from "../auth/mode";
 
 export type ResetResult =
   | { ok: true; mode: "seed" | "database" }
@@ -45,5 +46,6 @@ export async function resetDemo(env: ServerEnv, deps: ResetDeps = defaultDeps): 
 
 /** Whether the Profile page should offer the reset button. */
 export async function canResetDemo(env: ServerEnv, status: () => Promise<DataStatus> = getDataStatus) {
+  if (authMode() === "supabase") return false; // never offered to real accounts
   return (await status()).mode === "seed" || env.DEMO_RESET_ALLOWED === "true";
 }

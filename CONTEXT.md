@@ -6,7 +6,9 @@ Read this first when resuming work. Keep it current.
 
 A hybrid AI companion and health intelligence dashboard. You talk to a conversational orb and get structured results. Philosophy: do the complexity behind the scenes and show **one clear next move**, with understandable evidence and room to explore.
 
-## Where we are (2026-11-29)
+## Where we are (2026-12-01)
+
+- **Phase 1 (accounts and onboarding)** is built on branch `feature/phase1-auth` and waiting for review: Supabase email and password auth, Google via Supabase, onboarding, protected routes and RLS hardening. See *Phase 1 decisions* below.
 
 - Repo: `TahirAhmed17/Clarity`. M1–M3 and the motion pass are merged (PRs #1–#4).
 - **Open stack (merge in order):** [#5](https://github.com/TahirAhmed17/Clarity/pull/5) demo readiness, then [#6](https://github.com/TahirAhmed17/Clarity/pull/6) Playwright + CI, then the M4 PR (branch `feature/m4-health-intelligence`).
@@ -114,3 +116,22 @@ Hybrid companion + dashboard · orb + structured results · contextual interpret
 | Biological-age history shows "none" | No estimate was ever made; a recomputed or invented history would be fabricated |
 | Scenario "size" is behaviour arithmetic only | e.g. 54 more minutes of sleep a night, or 60 walking minutes a week; never an outcome |
 | Lab values are never converted to diagnoses for risk inputs | A raised HbA1c isn't "diabetes" |
+
+## Local review decisions (2026-11-29)
+
+| Decision | Why |
+| --- | --- |
+| One body page (Body = digital twin) and one preventive page (Preventive = risk and research) | No duplicated maps or sections; old URLs redirect |
+| Mobile "More" sheet | Every page reachable on a phone |
+| Synthetic wearables end yesterday (`SEED_ANCHOR_DATE` and `SEED_WEARABLE_DAYS` pin them in tests) | The demo shows current data; tests stay deterministic |
+
+## Phase 1 decisions (2026-12-01)
+
+- **Server-only auth.** All Supabase calls run on the server, and the session is in HTTP-only cookies. The browser never holds a token or the anon key.
+- **Four auth modes** (demo, supabase, shared_profile, misconfigured), so the synthetic demo and the local single-user database keep working unchanged when Supabase isn't configured.
+- **Profiles are created by the app, not a database trigger**, on first sign-in or callback (idempotent upsert on `auth_user_id`). This avoids touching the `auth` schema.
+- **Onboarding is optional and skippable.** State is stored server-side in `preferences.onboarding`. A skipped user isn't sent back, and Profile shows "Finish setting up".
+- **Real e2e auth tests run against an isolated Supabase stack** (`clarity-e2e`, ports 584xx, because Windows reserves 56390–56489) with its own mail catcher. They never touch the developer database that holds the real report.
+- **Email links use PKCE** (`/auth/callback`), so they must be opened in the same browser that signed up. For cross-device links, switch the Supabase email templates to the token-hash form (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=…`). `/auth/confirm` already handles it.
+- **Google OAuth is verified only up to the redirect to Supabase's authorize endpoint.** A full sign-in needs a real Google client ID and secret in the Supabase dashboard.
+- Vercel and any production configuration are a later phase.

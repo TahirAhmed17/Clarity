@@ -1,28 +1,28 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { assertSharedDemoProfileAllowed } from "./auth/member-access";
+import { resolveIdentity, type Identity } from "./auth/identity";
 import { REVIEWER_COOKIE, sessionSecret, verifySession } from "./auth/reviewer-session";
-import { DEMO_PROFILE_ID } from "@/data/synthetic/dataset";
 import { getEnv } from "./config/env";
 import { getDataStatus, getRepository } from "./data";
 
-/**
- * Current-profile resolution — the single place every member route and page gets its profile id.
- * There is no member sign-in yet: every request acts as the SYNTHETIC demo profile. To be replaced by
- * Supabase Auth (auth.uid() → profiles.auth_user_id) before any real data is allowed.
- * Fails closed on a production server with a real database (see auth/member-access.ts).
- */
-export function getCurrentProfileId(): string {
-  assertSharedDemoProfileAllowed();
-  return DEMO_PROFILE_ID;
-}
+export { requireProfileId } from "./auth/identity";
 
-/** For Server Components: marks the render as request-time, then returns the repository. */
-export async function loadPageData() {
+/**
+ * For Server Components under /app: marks the render as request-time and resolves the identity FIRST
+ * (before any data access). In real-user mode it sends signed-out visitors to sign-in, and first-time
+ * users to onboarding until they finish or skip it.
+ */
+export async function loadPageData(options: { allowIncompleteOnboarding?: boolean } = {}) {
   await connection();
-  const profileId = getCurrentProfileId(); // identity first: fails closed before any data access
+  const identity: Identity | null = await resolveIdentity();
+  if (!identity) redirect("/sign-in");
   const [repo, status] = await Promise.all([getRepository(), getDataStatus()]);
-  return { repo, status, env: getEnv(), profileId };
+  if (identity.kind === "user" && !options.allowIncompleteOnboarding) {
+    const onboarding = await repo.getOnboarding(identity.profileId);
+    if (onboarding.status === "not_started") redirect("/onboarding");
+  }
+  return { repo, status, env: getEnv(), profileId: identity.profileId, identity };
 }
 
 /**

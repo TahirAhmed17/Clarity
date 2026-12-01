@@ -31,6 +31,9 @@ export default defineConfig({
       DATA_MODE: "seed",
       AI_ENGINE: "mock",
       EVIDENCE_EMBEDDINGS: "off", // lexical search: no model download in CI
+      // Pin the synthetic wearables (the demo anchors them to yesterday) so assertions stay deterministic.
+      SEED_ANCHOR_DATE: "2026-10-20",
+      SEED_WEARABLE_DAYS: "14",
       // Test-only values for this throwaway server (never the real ones in .env.local).
       REVIEWER_ACCESS_CODE: "e2e-reviewer-code",
       SESSION_SECRET: "e2e-session-secret-for-tests-only-0123456789",

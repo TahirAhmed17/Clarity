@@ -15,7 +15,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric, FoodPreferences, MealLog } from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
 import * as s from "../db/schema";
 import { applyCorrection } from "../biomarkers/correction";
 import type { HealthRepository, NewDocument } from "./repository";
@@ -105,7 +105,7 @@ export class DrizzleRepository implements HealthRepository {
 
   async updateProfile(
     profileId: string,
-    patch: Partial<Pick<Profile, "displayName" | "goals" | "routine">>,
+    patch: Partial<Pick<Profile, "displayName" | "goals" | "routine" | "birthYear" | "sexAtBirth">>,
     timelineNotes: Pick<TimelineNote, "kind" | "title" | "detail">[] = [],
   ) {
     // Profile change and its timeline entries commit together or not at all.
@@ -371,6 +371,33 @@ export class DrizzleRepository implements HealthRepository {
   async listTimelineNotes(profileId: string) {
     const rows = await this.db.select().from(s.healthTimelineEvents).where(eq(s.healthTimelineEvents.profileId, profileId));
     return rows.map((r) => ({ ...r, occurredAt: r.occurredAt.toISOString() }));
+  }
+
+  async findOrCreateProfileForAuthUser(identity: AuthIdentity): Promise<Profile> {
+    const displayName = (identity.name?.trim() || identity.email?.split("@")[0] || "there").slice(0, 80);
+    // Unique auth_user_id + ON CONFLICT DO NOTHING: concurrent first sign-ins can't create two profiles.
+    await this.db
+      .insert(s.profiles)
+      .values({ authUserId: identity.authUserId, displayName, role: "member", isSynthetic: false })
+      .onConflictDoNothing({ target: s.profiles.authUserId });
+    const [row] = await this.db.select().from(s.profiles).where(eq(s.profiles.authUserId, identity.authUserId)).limit(1);
+    if (!row) throw new Error("Profile could not be created for the signed-in user.");
+    return toProfile(row);
+  }
+
+  async getOnboarding(profileId: string): Promise<OnboardingState> {
+    const [row] = await this.db.select({ preferences: s.profiles.preferences }).from(s.profiles).where(eq(s.profiles.id, profileId)).limit(1);
+    const o = (row?.preferences as { onboarding?: OnboardingState } | undefined)?.onboarding;
+    return o?.status === "completed" || o?.status === "skipped" ? o : { status: "not_started", at: null };
+  }
+
+  async setOnboarding(profileId: string, status: "completed" | "skipped"): Promise<OnboardingState> {
+    const state: OnboardingState = { status, at: new Date().toISOString() };
+    await this.db
+      .update(s.profiles)
+      .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) || ${JSON.stringify({ onboarding: state })}::jsonb`, updatedAt: new Date() })
+      .where(eq(s.profiles.id, profileId));
+    return state;
   }
 
   async getFoodPreferences(profileId: string): Promise<FoodPreferences> {

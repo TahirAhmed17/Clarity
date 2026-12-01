@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getRepository } from "@/server/data";
 import { errorResponse, json } from "@/server/http";
-import { getCurrentProfileId } from "@/server/session";
+import { requireProfileId } from "@/server/session";
 
 const Body = z.object({
   goals: z.array(z.string().trim().min(2).max(120)).max(8).optional(),
@@ -14,7 +14,7 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return json({ error: { code: "bad_request", message: "Goals: up to 8 short entries. Routine: short text values." } }, 400);
   try {
     const repo = await getRepository();
-    const id = getCurrentProfileId();
+    const id = (await requireProfileId());
     const before = await repo.getProfile(id);
     if (!before) return json({ error: { code: "not_found", message: "Profile not found." } }, 404);
     const notes: { kind: string; title: string; detail: Record<string, unknown> }[] = [];
