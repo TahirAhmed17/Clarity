@@ -45,6 +45,11 @@ export interface HealthRepository {
   correctBiomarker(profileId: string, biomarkerId: string, input: BiomarkerCorrectionInput): Promise<Biomarker | null>;
   /** Deletes one uploaded document and every record derived from it. */
   deleteDocument(profileId: string, documentId: string): Promise<boolean>;
+  /**
+   * Sets the collection date the user confirmed for one uploaded report (when the report had none, or
+   * an ambiguous one), and dates every result read from it. Returns null if it isn't the user's.
+   */
+  setDocumentCollectedOn(profileId: string, documentId: string, collectedOn: string): Promise<HealthDocument | null>;
 
   listWearableMetrics(profileId: string): Promise<WearableMetric[]>;
   /** Upserts daily aggregates (same profile/metric/day/aggregation/source replaces the old value). */

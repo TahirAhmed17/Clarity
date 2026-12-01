@@ -86,7 +86,17 @@ export function ReportUpload() {
         <div className="mt-5 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <Badge tone="teal">{result.biomarkers.length} results extracted</Badge>
-            <span className="text-ink-soft">Collected {result.document.collectedOn ?? "— date not found"}</span>
+            {result.document.collectedOn ? (
+              <span className="text-ink-soft">Collected {result.document.collectedOn}</span>
+            ) : (
+              <span className="text-ink-soft">
+                No collection date found.{" "}
+                <a href="/app/profile" className="font-semibold text-teal-ink underline underline-offset-4">
+                  Add it in Profile
+                </a>{" "}
+                so these results count towards your score.
+              </span>
+            )}
             <ProvenanceTag kind="extracted" />
             {result.document.isSynthetic && <ProvenanceTag kind="synthetic" />}
           </div>

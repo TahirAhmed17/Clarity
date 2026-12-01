@@ -74,9 +74,19 @@ export function ClarityScoreCard({ result, trend, activeDays }: { result: Clarit
           <Ring score={result.score} />
           <div className="w-full min-w-0 flex-1">
             {result.status === "insufficient_data" ? (
-              <p className="text-sm text-ink-soft">
-                Not enough information for a score yet. Add a blood report so at least one group of lab results can be calculated. Nothing missing is counted as normal.
-              </p>
+              result.coverage.excludedInputs.some((m) => m.includes("without a collection date")) ? (
+                <p className="text-sm text-ink-soft">
+                  Not enough information for a score yet. Your report&apos;s results don&apos;t have a collection date, so Clarity can&apos;t tell how recent they are.{" "}
+                  <a href="/app/profile" className="font-semibold text-teal-ink underline underline-offset-4">
+                    Add the date in Profile
+                  </a>{" "}
+                  and they&apos;ll be counted. Nothing missing is counted as normal.
+                </p>
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  Not enough information for a score yet. Add a blood report so at least one group of lab results can be calculated. Nothing missing is counted as normal.
+                </p>
+              )
             ) : (
               <ul className="space-y-3" aria-label="Score by area">
                 {result.domains.filter((d) => d.weight > 0 || d.inputs.length > 0).map((d) => (

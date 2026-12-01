@@ -42,6 +42,14 @@ export function ReportReveal({ filename, collectedOn, summary }: { filename: str
         Read <span className="font-medium text-ink">{filename}</span>
         {collectedOn ? `, collected ${collectedOn}` : ", no collection date found"}
       </p>
+      {!collectedOn && (
+        <p className="mt-1 text-sm text-ink-soft">
+          <a href="/app/profile" className="font-semibold text-teal-ink underline underline-offset-4">
+            Add the collection date in Profile
+          </a>{" "}
+          so these results count towards your Clarity Score and trends.
+        </p>
+      )}
       <dl className="mt-4 grid grid-cols-3 gap-4" aria-hidden>
         <div>
           <dt className="text-sm text-ink-soft">Results</dt>

@@ -124,6 +124,14 @@ export class SeedRepository implements HealthRepository {
     return true;
   }
 
+  async setDocumentCollectedOn(profileId: string, documentId: string, collectedOn: string) {
+    const doc = this.documents.find((d) => d.id === documentId && d.profileId === profileId);
+    if (!doc) return null;
+    doc.collectedOn = collectedOn;
+    for (const b of this.biomarkers) if (b.documentId === documentId && b.profileId === profileId) b.observedOn = collectedOn;
+    return doc;
+  }
+
   async listWearableMetrics(profileId: string) {
     return this.wearables.filter((w) => w.profileId === profileId);
   }

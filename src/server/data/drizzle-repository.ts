@@ -190,6 +190,22 @@ export class DrizzleRepository implements HealthRepository {
     });
   }
 
+  async setDocumentCollectedOn(profileId: string, documentId: string, collectedOn: string) {
+    return this.db.transaction(async (tx) => {
+      const [doc] = await tx
+        .update(s.documents)
+        .set({ collectedOn })
+        .where(and(eq(s.documents.id, documentId), eq(s.documents.profileId, profileId)))
+        .returning();
+      if (!doc) return null;
+      await tx
+        .update(s.biomarkers)
+        .set({ observedOn: collectedOn })
+        .where(and(eq(s.biomarkers.documentId, documentId), eq(s.biomarkers.profileId, profileId)));
+      return toDocument(doc);
+    });
+  }
+
   async listWearableMetrics(profileId: string) {
     const rows = await this.db
       .select()

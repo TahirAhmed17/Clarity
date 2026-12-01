@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CollectionDate } from "@/components/features/collection-date";
 import { DeleteDataButton } from "@/components/features/delete-data";
 import { DisplayPreferences } from "@/components/features/display-preferences";
 import { GoalsEditor } from "@/components/features/goals-editor";
@@ -58,9 +59,10 @@ async function ProfileContent() {
                       <span className="block truncate font-medium text-ink">{d.originalFilename}</span>
                       <span className="block text-sm text-ink-soft">
                         {KIND[d.kind]}
-                        {d.collectedOn ? `, ${d.collectedOn}` : ", no collection date found"}
+                        {d.kind !== "blood_report_pdf" && d.collectedOn ? `, ${d.collectedOn}` : ""}
                         {d.kind === "blood_report_pdf" ? `, ${count} results` : ""}
                       </span>
+                      {d.kind === "blood_report_pdf" && <CollectionDate id={d.id} collectedOn={d.collectedOn} />}
                       <span className="mt-1 inline-block">{d.isSynthetic ? <ProvenanceTag kind="synthetic" /> : <ProvenanceTag kind="extracted" />}</span>
                     </span>
                     <PostButton url={`/api/documents/${d.id}`} method="DELETE" label="Delete" variant="secondary" confirm="Delete this file and everything read from it?" pendingLabel="Deleting…" className="h-9" />
