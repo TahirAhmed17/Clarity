@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonalDetailsReview } from "@/components/features/personal-details";
+import type { ExtractedPersonalDetails } from "@/lib/domain";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Orb, type OrbState } from "@/components/orb/orb";
@@ -15,7 +17,7 @@ type Turn =
   | { id: string; role: "user"; text: string }
   | { id: string; role: "assistant"; res: CompanionResponse }
   | { id: string; role: "notice"; text: string; tone: "info" | "error" }
-  | { id: string; role: "report"; filename: string; collectedOn: string | null; summary: ReportSummary };
+  | { id: string; role: "report"; filename: string; collectedOn: string | null; summary: ReportSummary; documentId: string; personal: ExtractedPersonalDetails };
 
 const STARTERS = ["Give me an overview of my results", "Why am I tired in the afternoons?", "How has my cholesterol changed?", "Help me sleep more consistently"];
 
@@ -130,7 +132,7 @@ export function Companion({
         const j = await upload("/api/ingest/report", file);
         setTurns((t) => [
           ...t,
-          { id: crypto.randomUUID(), role: "report", filename: file.name, collectedOn: j.document.collectedOn, summary: summarizeReport(j.biomarkers as ExtractedResult[]) },
+          { id: crypto.randomUUID(), role: "report", filename: file.name, collectedOn: j.document.collectedOn, summary: summarizeReport(j.biomarkers as ExtractedResult[]), documentId: j.document.id, personal: j.personal },
         ]);
         setBusy(false);
         await ask("Give me an overview of my latest results");
@@ -180,7 +182,12 @@ export function Companion({
                   <p className={t.tone === "error" ? "rounded-2xl bg-coral-soft px-4 py-3 text-sm text-coral-ink" : "text-sm text-ink-soft"}>{t.text}</p>
                 )}
                 {t.role === "assistant" && <CompanionResponseView res={t.res} compact={t.id !== lastAssistant} />}
-                {t.role === "report" && <ReportReveal filename={t.filename} collectedOn={t.collectedOn} summary={t.summary} />}
+                {t.role === "report" && (
+                  <div className="space-y-4">
+                    <ReportReveal filename={t.filename} collectedOn={t.collectedOn} summary={t.summary} />
+                    <PersonalDetailsReview extracted={t.personal} documentId={t.documentId} collectedOn={t.collectedOn} />
+                  </div>
+                )}
               </motion.li>
             ))}
           </AnimatePresence>

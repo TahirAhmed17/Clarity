@@ -18,6 +18,8 @@ export interface RecInput {
   wearables: { metric: string; avg7d: number | null }[];
   /** Recent plan outcomes (most recent first), last ~14 days. */
   history: { actionId: string; category: string; outcome: "completed" | "skipped"; at: string }[];
+  /** Adult BMI only (age 20+), calculated from confirmed height and weight. Optional. */
+  bmi?: { display: string; adultCategory: string } | null;
 }
 
 export interface Recommendation {
@@ -44,6 +46,7 @@ interface Candidate {
     symptomWords?: RegExp;
     questionWords?: RegExp;
     wearable?: (w: Map<string, number | null>) => string | null;
+    bmi?: (b: NonNullable<RecInput["bmi"]>) => string | null;
   };
 }
 
@@ -88,6 +91,7 @@ const CANDIDATES: Candidate[] = [
       symptomWords: /tired|fatigue|energy/i,
       questionWords: /exercise|walk|activ|energy|tired/i,
       wearable: (w) => ((w.get("steps") ?? Infinity) < 7000 ? `your steps average about ${Math.round(w.get("steps")!).toLocaleString("en-GB")} a day` : null),
+      bmi: (b) => (b.adultCategory === "Overweight" || b.adultCategory === "Obesity" ? `your BMI is ${b.display} (adult screening range: ${b.adultCategory.toLowerCase()}), calculated from your height and weight` : null),
     },
   },
   {
@@ -210,6 +214,11 @@ export function recommend(input: RecInput): { primary: Recommendation; supportin
     if (w) {
       relevance += 1.5;
       reasons.push(`your wearable data: ${w}`);
+    }
+    const b = input.bmi ? c.triggers.bmi?.(input.bmi) : null;
+    if (b) {
+      relevance += 1.5;
+      reasons.push(b);
     }
     if (relevance === 0 && c.id !== "general-maintain") continue;
 

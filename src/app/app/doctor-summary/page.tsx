@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { PrintButton } from "@/components/features/print-button";
 import { HEALTH_DISCLAIMER } from "@/lib/constants";
+import { bmiFor } from "@/lib/bmi";
 import { loadPageData } from "@/server/session";
 import { buildDoctorSummary, type DoctorSummary } from "@/server/summary/doctor-summary";
 
@@ -28,7 +29,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
-function SummaryDocument({ s }: { s: DoctorSummary }) {
+function SummaryDocument({ s, question, body }: { s: DoctorSummary; question: string | null; body: string | null }) {
   const latestReport = s.documents.filter((d) => d.kind === "Blood report").sort((a, b) => (b.collectedOn ?? "").localeCompare(a.collectedOn ?? ""))[0];
   return (
     <article className="doctor-summary mx-auto max-w-[190mm] space-y-3 bg-white p-6 text-[9.5pt] leading-snug text-ink ring-1 ring-line sm:p-8 print:p-0 print:ring-0">
@@ -47,6 +48,17 @@ function SummaryDocument({ s }: { s: DoctorSummary }) {
           {s.profile.synthetic && <p className="font-semibold text-coral-ink">SYNTHETIC DEMO DATA — not a real person</p>}
         </div>
       </header>
+
+      {question && (
+        <Section title="My question for the doctor" note="Written by me; Clarity doesn't advise on medication or treatment">
+          <p className="text-[10.5pt] font-semibold" data-testid="doctor-question">&ldquo;{question}&rdquo;</p>
+        </Section>
+      )}
+      {body && (
+        <p className="text-ink-soft" data-testid="doctor-body">
+          {body}
+        </p>
+      )}
 
       <Section title="Results outside the lab's range" note="Values, units and ranges exactly as the lab printed them">
         {s.flagged.length === 0 ? (
@@ -180,13 +192,20 @@ function SummaryDocument({ s }: { s: DoctorSummary }) {
   );
 }
 
-async function SummaryContent() {
+async function SummaryContent({ searchParams }: { searchParams: Promise<{ question?: string | string[] }> }) {
   const { repo, profileId } = await loadPageData();
-  const s = await buildDoctorSummary(repo, profileId);
-  return <SummaryDocument s={s} />;
+  const [s, measurements, params] = await Promise.all([buildDoctorSummary(repo, profileId), repo.getMeasurements(profileId), searchParams]);
+  const question = typeof params.question === "string" && params.question.trim() ? params.question.trim().slice(0, 300) : null;
+  const bmi = bmiFor(measurements, s.profile.birthYear);
+  const parts = [
+    measurements.heightCm ? `Height ${Math.round(measurements.heightCm.value * 10) / 10} cm` : null,
+    measurements.weightKg ? `weight ${Math.round(measurements.weightKg.value * 10) / 10} kg${measurements.weightKg.recordedOn ? ` (${measurements.weightKg.recordedOn})` : ""}` : null,
+    bmi.status === "calculated" ? `BMI ${bmi.display} (calculated${bmi.group === "adult" ? `; adult range ${bmi.category.toLowerCase()}` : "; age-appropriate interpretation not available"})` : null,
+  ].filter(Boolean);
+  return <SummaryDocument s={s} question={question} body={parts.length ? `Measurements: ${parts.join(", ")}.` : null} />;
 }
 
-export default function DoctorSummaryPage() {
+export default function DoctorSummaryPage({ searchParams }: { searchParams: Promise<{ question?: string | string[] }> }) {
   return (
     <div>
       <div data-print-hide className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -202,7 +221,7 @@ export default function DoctorSummaryPage() {
         </div>
       </div>
       <Suspense fallback={<div className="mx-auto h-[60vh] max-w-[190mm] animate-pulse bg-white ring-1 ring-line" aria-busy="true" />}>
-        <SummaryContent />
+        <SummaryContent searchParams={searchParams} />
       </Suspense>
     </div>
   );

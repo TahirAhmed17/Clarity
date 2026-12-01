@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { latestReport } from "@/data/synthetic/dataset";
 import { parseAppleHealthXml } from "@/server/ingestion/apple-health/parse";
+import { parseReference } from "@/server/biomarkers/range";
 import { IngestionError } from "@/server/ingestion/errors";
 import { extractPdfLines } from "@/server/ingestion/pdf/extract-lines";
 import { parseLabReport, parseUnambiguousDate } from "@/server/ingestion/pdf/parse-biomarkers";
@@ -96,13 +97,26 @@ describe("PDF biomarker extraction", () => {
     expect(by("Total Leucocyte Count(TLC)")).toMatchObject({ code: "WBC", valueText: "7,450", valueNumeric: 7450, unitAsReported: "Cells/cmm", refLow: 4000, refHigh: 11000 });
     expect(parsed.warnings.join(" ")).toMatch(/thousands separator/);
     expect(by("C- Reactive Protein").code).toBe("CRP");
-    expect(by("Non-HDL Cholesterol")).toMatchObject({ code: "NON_HDL", unitAsReported: "mg/dL", refText: "< 130 Optimal", refLow: null, refHigh: null });
+    // A bound the lab labels as the favourable band is read as the range (2026-12-01).
+    expect(by("Non-HDL Cholesterol")).toMatchObject({ code: "NON_HDL", unitAsReported: "mg/dL", refText: "< 130 Optimal", refLow: null, refHigh: 130 });
     expect(by("ALT (SGPT)").code).toBe("ALT");
     expect(by("Vitamin B - 12 Level").code).toBe("B12");
     expect(by("Hemoglobin")).toMatchObject({ valueNumeric: 14.2, refLow: 13.5, refHigh: 18 }); // decimal comma
     const uric = parsed.biomarkers.filter((b) => b.nameAsReported === "Uric Acid");
     expect(uric.find((b) => b.unitAsReported === "mg/dL")?.code).toBe("URIC_ACID");
     expect(uric.find((b) => b.unitAsReported === "/HPF")?.code ?? null).toBeNull();
+  });
+
+  it("reads a single bound labelled as the favourable band, and nothing riskier", () => {
+    // Read: the lab says this is the good band.
+    expect(parseReference("<200 - Desirable")).toEqual({ low: null, high: 200, understood: true });
+    expect(parseReference("< 150 - Normal 150 - 199 - Borderline")).toEqual({ low: null, high: 150, understood: true });
+    expect(parseReference("< 3.5 – Low risk")).toEqual({ low: null, high: 3.5, understood: true });
+    expect(parseReference("> 60 Optimal")).toEqual({ low: 60, high: null, understood: true });
+    // Not read: the band could be the bad one, or the label isn't explicit.
+    for (const t of ["< 40 - Low Level", "< 20 ng/mL", "<5.7 Non-diabetic 5.7-6.4 Prediabetes", "< 100 Borderline", "Desirable < 200"]) {
+      expect(parseReference(t).understood, t).toBe(false);
+    }
   });
 
   it("parses only unambiguous dates", () => {

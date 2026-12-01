@@ -15,7 +15,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState, PersonalMeasurements } from "@/lib/domain";
 import * as s from "../db/schema";
 import { applyCorrection } from "../biomarkers/correction";
 import type { HealthRepository, NewDocument } from "./repository";
@@ -187,6 +187,22 @@ export class DrizzleRepository implements HealthRepository {
       await tx.delete(s.wearableMetrics).where(and(eq(s.wearableMetrics.documentId, documentId), eq(s.wearableMetrics.profileId, profileId)));
       await tx.delete(s.documents).where(where);
       return true;
+    });
+  }
+
+  async setDocumentCollectedOn(profileId: string, documentId: string, collectedOn: string) {
+    return this.db.transaction(async (tx) => {
+      const [doc] = await tx
+        .update(s.documents)
+        .set({ collectedOn })
+        .where(and(eq(s.documents.id, documentId), eq(s.documents.profileId, profileId)))
+        .returning();
+      if (!doc) return null;
+      await tx
+        .update(s.biomarkers)
+        .set({ observedOn: collectedOn })
+        .where(and(eq(s.biomarkers.documentId, documentId), eq(s.biomarkers.profileId, profileId)));
+      return toDocument(doc);
     });
   }
 
@@ -398,6 +414,19 @@ export class DrizzleRepository implements HealthRepository {
       .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) || ${JSON.stringify({ onboarding: state })}::jsonb`, updatedAt: new Date() })
       .where(eq(s.profiles.id, profileId));
     return state;
+  }
+
+  async getMeasurements(profileId: string): Promise<PersonalMeasurements> {
+    const [row] = await this.db.select({ preferences: s.profiles.preferences }).from(s.profiles).where(eq(s.profiles.id, profileId)).limit(1);
+    return ((row?.preferences as { measurements?: PersonalMeasurements } | undefined)?.measurements ?? {}) as PersonalMeasurements;
+  }
+
+  async setMeasurements(profileId: string, m: PersonalMeasurements): Promise<PersonalMeasurements> {
+    await this.db
+      .update(s.profiles)
+      .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) || ${JSON.stringify({ measurements: m })}::jsonb`, updatedAt: new Date() })
+      .where(eq(s.profiles.id, profileId));
+    return m;
   }
 
   async getFoodPreferences(profileId: string): Promise<FoodPreferences> {

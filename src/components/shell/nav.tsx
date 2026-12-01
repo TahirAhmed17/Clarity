@@ -14,7 +14,7 @@ export const NAV_GROUPS: Group[] = [
     label: "Your health",
     items: [
       { href: "/app", label: "Home", icon: "M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10" },
-      { href: "/app/insights", label: "Insights", icon: "M4 19V9m5.3 10V5m5.4 14v-7M20 19v-4" },
+      { href: "/app/insights", label: "Results", icon: "M4 19V9m5.3 10V5m5.4 14v-7M20 19v-4" },
       { href: "/app/body", label: "Body", icon: "M12 4.5a2 2 0 1 0 0 .01M8 9h8l-1 5h-2l-.5 6h-1L11 14H9z" },
       { href: "/app/plan", label: "Plan", icon: "M5 5h14v15H5zM9 3v4m6-4v4M8.5 12l2 2 4-4" },
     ],

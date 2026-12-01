@@ -15,7 +15,7 @@ import type {
   SupplementSuggestion,
   SymptomEntry,
   WearableMetric,
-  WellnessEvent, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
+  WellnessEvent, FoodPreferences, MealLog, AuthIdentity, OnboardingState, PersonalMeasurements } from "@/lib/domain";
 
 export type NewDocument = Omit<HealthDocument, "id" | "profileId" | "createdAt">;
 
@@ -45,6 +45,11 @@ export interface HealthRepository {
   correctBiomarker(profileId: string, biomarkerId: string, input: BiomarkerCorrectionInput): Promise<Biomarker | null>;
   /** Deletes one uploaded document and every record derived from it. */
   deleteDocument(profileId: string, documentId: string): Promise<boolean>;
+  /**
+   * Sets the collection date the user confirmed for one uploaded report (when the report had none, or
+   * an ambiguous one), and dates every result read from it. Returns null if it isn't the user's.
+   */
+  setDocumentCollectedOn(profileId: string, documentId: string, collectedOn: string): Promise<HealthDocument | null>;
 
   listWearableMetrics(profileId: string): Promise<WearableMetric[]>;
   /** Upserts daily aggregates (same profile/metric/day/aggregation/source replaces the old value). */
@@ -91,6 +96,9 @@ export interface HealthRepository {
   findOrCreateProfileForAuthUser(identity: AuthIdentity): Promise<Profile>;
   getOnboarding(profileId: string): Promise<OnboardingState>;
   setOnboarding(profileId: string, status: "completed" | "skipped"): Promise<OnboardingState>;
+  /** Age, height and weight with provenance (stored in profiles.preferences.measurements). */
+  getMeasurements(profileId: string): Promise<PersonalMeasurements>;
+  setMeasurements(profileId: string, m: PersonalMeasurements): Promise<PersonalMeasurements>;
 
   // ---- M6: food intelligence ----
   getFoodPreferences(profileId: string): Promise<FoodPreferences>;

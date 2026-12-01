@@ -1,3 +1,5 @@
+import type { ExtractedPersonalDetails } from "@/lib/domain";
+import { extractPersonalDetails } from "./personal-details";
 import type { NewBiomarker } from "@/lib/domain";
 import { canonicalCode, normaliseName } from "../../biomarkers/aliases";
 import { NUMBER_PATTERN, parseReference, parseValue, rangeStatus } from "../../biomarkers/range";
@@ -9,6 +11,8 @@ export interface ParsedLabReport {
   warnings: string[];
   /** Lines that mention a recognised biomarker but could not be parsed (for user review). */
   unparsedLines: string[];
+  /** Age, height and weight from the report header, for the person to confirm (never auto-saved). */
+  personal: ExtractedPersonalDetails;
 }
 
 const NUM = NUMBER_PATTERN;
@@ -162,5 +166,5 @@ export function parseLabReport(pages: PdfPageLines[]): ParsedLabReport {
     }
   }
 
-  return { collectedOn, biomarkers, warnings, unparsedLines };
+  return { collectedOn, biomarkers, warnings, unparsedLines, personal: extractPersonalDetails(allLines) };
 }

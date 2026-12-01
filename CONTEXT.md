@@ -15,7 +15,7 @@ A hybrid AI companion and health intelligence dashboard. You talk to a conversat
 - **M4 was approved on 2026-11-29** (PR #7). M5 and M6 were approved on 2026-11-29 (PRs #8, #9). **M7 is built and waiting at its checkpoint** (branch `feature/m7-advanced-preventive`, stacked on #9). M4–M7 are complete; what's next is the *Later: production readiness* list.
 - **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run when a PR merges into `main`. All 9 migrations are live (verified 2026-11-27). M4 and M5 add no migrations; **M6 adds `meal_logs`** (additive, owner-only RLS).
 - The product owner builds continuously, but **merges and deployments need their explicit approval**. Hosting is on hold (demo runs locally).
-- **AI keys:** none configured. Gemini and LingSante are unverified; the offline mock is what runs.
+- **AI keys:** a Gemini key is set in `.env.local` (2026-12-01), with `AI_ENGINE=gemini` and `GEMINI_MODEL=gemini-3.5-flash`. Verified with `npm run eval:engines`: 4/4 synthetic cases OK, no safety rewrites needed (`docs/benchmarks/engines-2026-12-01.json`). If Gemini fails, the app falls back to the offline mock. LingSante is still unverified (no OpenRouter key).
 - **Local data caution:** the local Docker database contains a real lab report the product owner uploaded while testing. Never reset that database, and never display or copy its values. Test with `DATA_MODE=seed` (synthetic only).
 
 ## Confirmed product decisions (from the brief)
