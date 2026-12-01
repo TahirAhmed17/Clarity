@@ -48,6 +48,14 @@ export function parseReference(text: string | null | undefined): ParsedReference
   if (m) return { low: null, high: toNum(m[1]), understood: true };
   m = t.match(new RegExp(`^(?:>|>=|≥)\\s*${N}$`, "i"));
   if (m) return { low: toNum(m[1]), high: null, understood: true };
+  // A single bound the lab itself labels as the favourable band, e.g. "<200 - Desirable",
+  // "< 150 - Normal 150 - 199 - Borderline", "< 3.5 – Low risk". Only these explicit labels count:
+  // "< 40 - Low Level" (HDL) or a bare "< 20 ng/mL" (often a deficiency band) stay uninterpreted.
+  const GOOD = String.raw`(?:desirable|normal|optimal|ideal|low risk|negative)\b`;
+  m = t.match(new RegExp(`^(?:<|<=|≤|up to)\\s*${N}\\s*[-–:]?\\s*${GOOD}`, "i"));
+  if (m) return { low: null, high: toNum(m[1]), understood: true };
+  m = t.match(new RegExp(`^(?:>|>=|≥)\\s*${N}\\s*[-–:]?\\s*${GOOD}`, "i"));
+  if (m) return { low: toNum(m[1]), high: null, understood: true };
   return { low: null, high: null, understood: false };
 }
 
