@@ -8,11 +8,10 @@ A hybrid AI companion and health intelligence dashboard. You talk to a conversat
 
 ## Where we are (2026-12-01)
 
-- **Phase 1 (accounts and onboarding)** is built on branch `feature/phase1-auth` and waiting for review: Supabase email and password auth, Google via Supabase, onboarding, protected routes and RLS hardening. See *Phase 1 decisions* below.
-
-- Repo: `TahirAhmed17/Clarity`. M1–M3 and the motion pass are merged (PRs #1–#4).
-- **Open stack (merge in order):** [#5](https://github.com/TahirAhmed17/Clarity/pull/5) demo readiness, then [#6](https://github.com/TahirAhmed17/Clarity/pull/6) Playwright + CI, then the M4 PR (branch `feature/m4-health-intelligence`).
-- **M4 was approved on 2026-11-29** (PR #7). M5 and M6 were approved on 2026-11-29 (PRs #8, #9). **M7 is built and waiting at its checkpoint** (branch `feature/m7-advanced-preventive`, stacked on #9). M4–M7 are complete; what's next is the *Later: production readiness* list.
+- Repo: `TahirAhmed17/Clarity`. **Everything is merged: PRs #1–#16 are on `main`** (M1–M7, local review, Phase 1 accounts, the collection-date and range-parser fixes, and the demo sprint). There are no open PRs. Start new work from `main` on a fresh branch.
+- **Phase 1 (accounts and onboarding)** is on `main` (PR #15): Supabase email and password auth, Google via Supabase, onboarding, protected routes and RLS hardening. See *Phase 1 decisions* below.
+- **Demo sprint** is on `main` (PR #16): personal details and BMI from a confirmed report header, *Today's 3* on Home, Insights renamed Results, and the medication question handoff to the doctor summary. See `docs/DEMO_SPRINT.md` and `docs/PITCH_DECK.md`.
+- What's next is production readiness: hosting (Vercel and production configuration), rate limiting on the AI and upload routes, OCR for scanned reports, and a full Google sign-in check.
 - **Supabase GitHub integration** is connected to project `tothtmanjqtfgfzpginm`. *Preview branches are disabled*, so migrations only run when a PR merges into `main`. All 9 migrations are live (verified 2026-11-27). M4 and M5 add no migrations; **M6 adds `meal_logs`** (additive, owner-only RLS).
 - The product owner builds continuously, but **merges and deployments need their explicit approval**. Hosting is on hold (demo runs locally).
 - **AI keys:** a Gemini key is set in `.env.local` (2026-12-01), with `AI_ENGINE=gemini` and `GEMINI_MODEL=gemini-3.5-flash`. Verified with `npm run eval:engines`: 4/4 synthetic cases OK, no safety rewrites needed (`docs/benchmarks/engines-2026-12-01.json`). If Gemini fails, the app falls back to the offline mock. LingSante is still unverified (no OpenRouter key).
