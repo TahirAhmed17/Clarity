@@ -2,7 +2,8 @@ import type { ServerEnv } from "../config/env";
 import { respond } from "../ai/service";
 import { getRepository } from "../data";
 import { getRetriever } from "../evidence";
-import { getCurrentProfileId } from "../session";
+import { DEMO_PROFILE_ID } from "@/data/synthetic/dataset";
+import { authMode } from "../auth/mode";
 
 export interface WarmupStep {
   name: string;
@@ -28,11 +29,14 @@ async function timed(name: string, fn: () => Promise<string | void>): Promise<Wa
 export async function warmUp(env: ServerEnv): Promise<{ ok: boolean; totalMs: number; steps: WarmupStep[] }> {
   const start = performance.now();
   const steps: WarmupStep[] = [];
+  // Warm-up has no signed-in user: it only touches the demo profile, and never runs in real-user mode.
+  const mode = authMode();
+  const demoProfile = mode === "demo" || mode === "shared_profile" ? DEMO_PROFILE_ID : null;
   steps.push(
     await timed("data", async () => {
       const repo = await getRepository();
-      await repo.getProfile(getCurrentProfileId());
-      return repo.mode;
+      if (demoProfile) await repo.getProfile(demoProfile);
+      return demoProfile ? repo.mode : `${repo.mode} (no profile read: real-user mode)`;
     }),
   );
   steps.push(
@@ -44,7 +48,8 @@ export async function warmUp(env: ServerEnv): Promise<{ ok: boolean; totalMs: nu
   );
   steps.push(
     await timed("AI turn (not saved)", async () => {
-      const res = await respond(getCurrentProfileId(), "Give me an overview of my results", {
+      if (!demoProfile) return "skipped: real-user mode has no demo profile";
+      const res = await respond(demoProfile, "Give me an overview of my results", {
         repo: await getRepository(),
         env,
         retriever: await getRetriever(),

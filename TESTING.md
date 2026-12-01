@@ -9,6 +9,16 @@ npm run build        # production build
 npm run test:e2e     # build + Playwright walkthrough (or `npm run e2e` against an existing build)
 ```
 
+Real-auth end-to-end tests (Phase 1) run against an **isolated** local Supabase stack, never the developer database:
+
+```bash
+npm run e2e:auth:stack          # starts project "clarity-e2e" (ports 584xx) in .e2e-supabase/, applies migrations, seeds synthetic data
+npm run test:e2e:auth           # build + Playwright (playwright.auth.config.ts, app on :3400)
+npm run e2e:auth:stack -- stop  # stop it
+```
+
+Confirmation and password-reset emails are read from the stack's own mail catcher. The script never runs `db reset`, and it applies migrations only to the test database URL after checking its port.
+
 The Playwright walkthrough (`e2e/walkthrough.spec.ts`) follows `docs/DEMO_SCRIPT.md` on a production server it starts itself on port 3300, in seed mode with the mock AI engine and test-only reviewer credentials. CI runs it on every push and pull request (`.github/workflows/ci.yml`).
 
 Tests live in `tests/`. Database tests use **PGlite**, a real Postgres build running in-process. The same `supabase/migrations/` files that Supabase gets are applied there, so no credentials are needed.
@@ -22,6 +32,38 @@ npm run db:seed
 npm run bench:retrieval # needs local Supabase + Qdrant on :6333
 npm run eval:engines    # engine evaluation; engines without keys are reported as skipped
 ```
+
+## Recorded results — Phase 1 accounts (2026-12-01, Windows 11, Node 22.17, synthetic data and throwaway test accounts only)
+
+| Suite | Result |
+| --- | --- |
+| `npm run check` (typecheck, lint, vitest) | 139/139 (10 new in `tests/auth.phase1.test.ts`) |
+| `npm run db:verify` | pass (migrations, including `auth_hardening`, plus seed twice on PGlite) |
+| `npm run build` | clean; auth GET handlers are dynamic (ƒ) |
+| `npm run test:e2e` (seed demo regression) | 29/29 |
+| `npm run test:e2e:auth` (real Supabase Auth, isolated stack) | 11/11 |
+
+**Unit and PGlite (`tests/auth.phase1.test.ts`):** the auth-mode matrix; `safeNext` open-redirect cases; identity resolution (demo, shared, misconfigured, signed out, user on seed data → 503); idempotent and concurrent profile creation; onboarding persisted next to food preferences; cross-user RLS on 11 tables (read, update, delete and insert all refused, rows unchanged); hardening (role, `auth_user_id` and `is_synthetic` updates refused, profile inserts refused, own name editable, self-approved suggestions refused); anonymous sees nothing. A mutation check confirmed the test fails without the `revoke`.
+
+**Real-auth e2e (`e2e-auth/auth.spec.ts`):**
+1. Signed-out visitors are redirected from `/app`, `/app/profile` and `/onboarding`; member APIs return 401; `/api/health` stays public.
+2. Sign-up → confirmation email → link → onboarding (name, birth year, sex at birth, a goal, sleep) → Home greets the user by name. The session survives a reload, onboarding isn't repeated, the export shows the saved answers, and the account starts with no documents or results.
+3. Sign-out ends the session (pages redirect, APIs 401).
+4. Returning user: a wrong password gets the generic message; the right one goes straight to Home; signed-in users are sent away from `/sign-in`.
+5. `next=https://evil.example/…` is ignored; `next=/app/profile` is honoured.
+6. Skip onboarding → Home, not sent back after a reload; Profile offers "Finish setting up".
+7. Cross-user: a second user can't see the first user's data, and gets 404 deleting or correcting the demo profile's records (database rows unchanged). Demo reset is 403.
+8. Forgot password → email → reset page → new password; the old one stops working.
+9. Forgot password for an unknown email gets the same answer.
+10. Bad, reused or cancelled links (`/auth/callback` with a bad code, no code or an OAuth error; `/auth/confirm` with a bad token; `/reset-password` without a session) end on sign-in with a friendly message.
+11. Google: the button links to `/api/auth/google`, which returns 303 to Supabase's `/auth/v1/authorize` with `provider=google`, the right `redirect_to` and an S256 PKCE challenge, and sets an HTTP-only code-verifier cookie. **Not followed to Google.** A full Google sign-in needs real credentials and is not verified.
+
+**Bugs found by these tests and fixed:**
+- The onboarding save was rejected whenever only some routine fields were filled: Zod 4's `z.record(z.enum(…))` requires every key. Fixed with `z.partialRecord`.
+- `/app` logged a "Date.now() while prerendering" error for signed-in users (supabase-js reads the clock in `getUser()`). Identity resolution now calls `connection()` first.
+- Demo reset returned 400 instead of 403 in accounts mode (the body was checked before the mode).
+
+**Not verified:** Google sign-in end-to-end; email delivery through a real SMTP provider; the production Supabase project's dashboard settings; behaviour on Vercel.
 
 ## Recorded results — local review (2026-11-29, production build on localhost, seed mode)
 

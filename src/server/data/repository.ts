@@ -15,7 +15,7 @@ import type {
   SupplementSuggestion,
   SymptomEntry,
   WearableMetric,
-  WellnessEvent, FoodPreferences, MealLog } from "@/lib/domain";
+  WellnessEvent, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
 
 export type NewDocument = Omit<HealthDocument, "id" | "profileId" | "createdAt">;
 
@@ -30,7 +30,7 @@ export interface HealthRepository {
   /** Updates the profile and records the given timeline notes atomically. */
   updateProfile(
     profileId: string,
-    patch: Partial<Pick<Profile, "displayName" | "goals" | "routine">>,
+    patch: Partial<Pick<Profile, "displayName" | "goals" | "routine" | "birthYear" | "sexAtBirth">>,
     timelineNotes?: Pick<TimelineNote, "kind" | "title" | "detail">[],
   ): Promise<Profile | null>;
 
@@ -82,6 +82,15 @@ export interface HealthRepository {
   // ---- M2: timeline notes (goal / routine changes) ----
   addTimelineNote(profileId: string, note: Pick<TimelineNote, "kind" | "title" | "detail">): Promise<TimelineNote>;
   listTimelineNotes(profileId: string): Promise<TimelineNote[]>;
+
+  // ---- Phase 1: real users ----
+  /**
+   * The one personal profile for a Supabase Auth user, created on first sign-in. Idempotent: repeated
+   * calls (refreshes, duplicate callbacks) return the same profile and never create a second one.
+   */
+  findOrCreateProfileForAuthUser(identity: AuthIdentity): Promise<Profile>;
+  getOnboarding(profileId: string): Promise<OnboardingState>;
+  setOnboarding(profileId: string, status: "completed" | "skipped"): Promise<OnboardingState>;
 
   // ---- M6: food intelligence ----
   getFoodPreferences(profileId: string): Promise<FoodPreferences>;

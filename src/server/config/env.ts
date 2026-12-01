@@ -38,6 +38,18 @@ const EnvSchema = z.object({
    */
   DEMO_RESET_ALLOWED: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).default("false")),
 
+  /**
+   * Phase 1 — real-user authentication (Supabase Auth). Server-only: Clarity performs every auth call on
+   * the server, so these never need a NEXT_PUBLIC_ prefix and session cookies stay HTTP-only.
+   * Set both to enable real accounts; leave unset for the offline demo.
+   */
+  SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  SUPABASE_ANON_KEY: optionalString,
+  /** The public origin of this app, used to build auth redirect URLs (never taken from request headers). */
+  APP_URL: z.preprocess(emptyToUndefined, z.string().url().default("http://localhost:3000")),
+  /** Show "Continue with Google" only once the Google provider is configured in Supabase. */
+  GOOGLE_AUTH_ENABLED: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).default("false")),
+
   MAX_REPORT_UPLOAD_MB: z.coerce.number().positive().max(50).default(10),
   MAX_WEARABLE_UPLOAD_MB: z.coerce.number().positive().max(200).default(50),
 });

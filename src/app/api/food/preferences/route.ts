@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getRepository } from "@/server/data";
 import { errorResponse, json } from "@/server/http";
-import { getCurrentProfileId } from "@/server/session";
+import { requireProfileId } from "@/server/session";
 
 const EXCLUSIONS = ["dairy", "egg", "gluten", "nuts", "peanuts", "fish", "shellfish", "soy", "sesame", "pork", "alcohol"] as const;
 const Body = z.object({
@@ -16,7 +16,7 @@ export async function PUT(request: Request) {
   if (!parsed.success) return json({ error: { code: "bad_request", message: "Choose a dietary pattern and valid exclusions." } }, 400);
   try {
     const repo = await getRepository();
-    const saved = await repo.setFoodPreferences(getCurrentProfileId(), { ...parsed.data, exclusions: [...new Set(parsed.data.exclusions)] });
+    const saved = await repo.setFoodPreferences((await requireProfileId()), { ...parsed.data, exclusions: [...new Set(parsed.data.exclusions)] });
     return json({ preferences: saved });
   } catch (err) {
     return errorResponse(err, "food.preferences");

@@ -14,7 +14,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric, FoodPreferences, MealLog } from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
 import type { HealthRepository, NewDocument } from "./repository";
 import { applyCorrection } from "../biomarkers/correction";
 
@@ -38,6 +38,8 @@ export class SeedRepository implements HealthRepository {
   private eventRequests: EventRequest[] = [];
   private timeline: TimelineNote[] = [];
   private foodPrefs = new Map<string, FoodPreferences>();
+  private onboarding = new Map<string, OnboardingState>();
+  private authProfiles = new Map<string, string>();
   private meals: MealLog[] = [];
   private readonly data = buildSeedDataset();
 
@@ -72,7 +74,7 @@ export class SeedRepository implements HealthRepository {
 
   async updateProfile(
     profileId: string,
-    patch: Partial<Pick<Profile, "displayName" | "goals" | "routine">>,
+    patch: Partial<Pick<Profile, "displayName" | "goals" | "routine" | "birthYear" | "sexAtBirth">>,
     timelineNotes: Pick<TimelineNote, "kind" | "title" | "detail">[] = [],
   ) {
     const p = this.profiles.find((x) => x.id === profileId);
@@ -278,6 +280,35 @@ export class SeedRepository implements HealthRepository {
 
   async listTimelineNotes(profileId: string) {
     return this.timeline.filter((t) => t.profileId === profileId);
+  }
+
+  /** Used only by tests: seed mode itself never signs anyone in (it's the synthetic demo identity). */
+  async findOrCreateProfileForAuthUser(identity: AuthIdentity): Promise<Profile> {
+    const existing = this.authProfiles.get(identity.authUserId);
+    if (existing) return this.profiles.find((p) => p.id === existing)!;
+    const profile: Profile = {
+      id: randomUUID(),
+      role: "member",
+      displayName: (identity.name?.trim() || identity.email?.split("@")[0] || "there").slice(0, 80),
+      birthYear: null,
+      sexAtBirth: null,
+      goals: [],
+      routine: {},
+      isSynthetic: false,
+    };
+    this.profiles.push(profile);
+    this.authProfiles.set(identity.authUserId, profile.id);
+    return profile;
+  }
+
+  async getOnboarding(profileId: string): Promise<OnboardingState> {
+    return this.onboarding.get(profileId) ?? { status: "not_started", at: null };
+  }
+
+  async setOnboarding(profileId: string, status: "completed" | "skipped"): Promise<OnboardingState> {
+    const state: OnboardingState = { status, at: new Date().toISOString() };
+    this.onboarding.set(profileId, state);
+    return state;
   }
 
   async getFoodPreferences(profileId: string) {

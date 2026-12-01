@@ -1,5 +1,6 @@
 import { HEALTH_DISCLAIMER } from "@/lib/constants";
 import { AIEngineError } from "./ai/errors";
+import { DataUnavailableError, UnauthenticatedError } from "./auth/identity";
 import { MemberAccessNotConfiguredError } from "./auth/member-access";
 import { IngestionError } from "./ingestion/errors";
 import { log } from "./log";
@@ -12,6 +13,13 @@ export function json(data: unknown, status = 200) {
 export function errorResponse(err: unknown, route: string) {
   if (err instanceof IngestionError) {
     return json({ error: { code: err.code, message: err.userMessage } }, err.status);
+  }
+  if (err instanceof UnauthenticatedError) {
+    return json({ error: { code: err.code, message: err.userMessage } }, 401);
+  }
+  if (err instanceof DataUnavailableError) {
+    log.warn("api.data_unavailable", { route });
+    return json({ error: { code: err.code, message: err.userMessage } }, 503);
   }
   if (err instanceof MemberAccessNotConfiguredError) {
     log.warn("api.member_access_not_configured", { route });
