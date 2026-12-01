@@ -14,7 +14,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState, PersonalMeasurements } from "@/lib/domain";
 import type { HealthRepository, NewDocument } from "./repository";
 import { applyCorrection } from "../biomarkers/correction";
 
@@ -317,6 +317,17 @@ export class SeedRepository implements HealthRepository {
     const state: OnboardingState = { status, at: new Date().toISOString() };
     this.onboarding.set(profileId, state);
     return state;
+  }
+
+  private measurements = new Map<string, PersonalMeasurements>();
+
+  async getMeasurements(profileId: string): Promise<PersonalMeasurements> {
+    return this.measurements.get(profileId) ?? {};
+  }
+
+  async setMeasurements(profileId: string, m: PersonalMeasurements): Promise<PersonalMeasurements> {
+    this.measurements.set(profileId, m);
+    return m;
   }
 
   async getFoodPreferences(profileId: string) {

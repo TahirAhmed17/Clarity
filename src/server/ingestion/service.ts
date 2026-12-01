@@ -1,3 +1,4 @@
+import type { ExtractedPersonalDetails } from "@/lib/domain";
 import type { Biomarker, HealthDocument } from "@/lib/domain";
 import { rangeStatus } from "../biomarkers/range";
 import type { HealthRepository } from "../data/repository";
@@ -14,6 +15,7 @@ export interface ReportIngestionResult {
   biomarkers: (Biomarker & { rangeStatus: ReturnType<typeof rangeStatus> })[];
   warnings: string[];
   unparsedLines: string[];
+  personal: ExtractedPersonalDetails;
 }
 
 export interface WearableIngestionResult {
@@ -87,6 +89,7 @@ export async function ingestBloodReport(profileId: string, file: UploadInput, de
     biomarkers: stored.map((b) => ({ ...b, rangeStatus: rangeStatus(b.valueNumeric, b.refLow, b.refHigh) })),
     warnings: parsed.warnings,
     unparsedLines: parsed.unparsedLines,
+    personal: parsed.personal,
   };
 }
 

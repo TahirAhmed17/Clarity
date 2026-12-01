@@ -10,6 +10,7 @@ import { AIEngineError, toAIEngineError } from "./errors";
 import { createEngine } from "./factory";
 import { MockEngine } from "./engines/mock";
 import { applySafety } from "./safety";
+import { isMedicationQuestion, medicationHandoffResponse } from "./medication-handoff";
 import { CompanionRequestSchema, type CompanionResponse, type HealthContext } from "./schemas";
 import type { AIEngine } from "./types";
 
@@ -98,6 +99,17 @@ export async function respond(
   };
   const request = CompanionRequestSchema.parse({ question: q, context });
 
+  // Medication / dose / treatment questions: a fixed answer and the doctor handoff, never an AI engine.
+  if (q && isMedicationQuestion(q)) {
+    const handoff = medicationHandoffResponse(q, request.context);
+    log.info("ai.respond", { engine: "safety-rules", durationMs: 0, count: 0 });
+    if (deps.persist !== false) {
+      await repo.addMessage(profileId, { role: "user", content: q, structured: null, engine: null });
+      await repo.addMessage(profileId, { role: "assistant", content: handoff.nextMove.title, structured: handoff, engine: "safety-rules" });
+    }
+    return handoff;
+  }
+
   const engine = deps.engineOverride ?? createEngine(env.AI_ENGINE, env);
   let used: AIEngine = engine;
   let notice: string | null = null;
@@ -123,6 +135,7 @@ export async function respond(
     nextMove: { title: rec.primary.title, detail: rec.primary.detail, category: rec.primary.category },
     supportingActions: rec.supporting.map((r) => ({ title: r.title, detail: r.detail, category: r.category })),
     nextMoveReasons: rec.primary.reasons,
+    doctorHandoff: null,
     sources: evidence.map((e) => ({
       chunkId: e.chunkId,
       heading: e.heading,

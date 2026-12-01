@@ -39,6 +39,15 @@ export function CompanionResponseView({ res, compact = false }: { res: Companion
         <h3 className={cn("mt-2 font-display leading-tight text-ink", compact ? "text-2xl" : "text-3xl sm:text-4xl")}>{res.nextMove.title}</h3>
         <p className="mt-3 max-w-2xl text-ink-soft">{res.nextMove.detail}</p>
         {res.nextMoveReasons.length > 0 && <p className="mt-2 max-w-2xl text-sm text-ink-faint">Chosen because: {res.nextMoveReasons.join("; ")}.</p>}
+        {res.doctorHandoff && (
+          <a
+            href={res.doctorHandoff.href}
+            data-testid="doctor-handoff"
+            className="mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-teal-ink"
+          >
+            {res.doctorHandoff.label}
+          </a>
+        )}
 
         {flagged && !compact && (
           <div role="status" className="mt-5 max-w-2xl border-l-2 border-coral pl-4 text-sm text-coral-ink">

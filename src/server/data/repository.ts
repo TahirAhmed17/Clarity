@@ -15,7 +15,7 @@ import type {
   SupplementSuggestion,
   SymptomEntry,
   WearableMetric,
-  WellnessEvent, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
+  WellnessEvent, FoodPreferences, MealLog, AuthIdentity, OnboardingState, PersonalMeasurements } from "@/lib/domain";
 
 export type NewDocument = Omit<HealthDocument, "id" | "profileId" | "createdAt">;
 
@@ -96,6 +96,9 @@ export interface HealthRepository {
   findOrCreateProfileForAuthUser(identity: AuthIdentity): Promise<Profile>;
   getOnboarding(profileId: string): Promise<OnboardingState>;
   setOnboarding(profileId: string, status: "completed" | "skipped"): Promise<OnboardingState>;
+  /** Age, height and weight with provenance (stored in profiles.preferences.measurements). */
+  getMeasurements(profileId: string): Promise<PersonalMeasurements>;
+  setMeasurements(profileId: string, m: PersonalMeasurements): Promise<PersonalMeasurements>;
 
   // ---- M6: food intelligence ----
   getFoodPreferences(profileId: string): Promise<FoodPreferences>;

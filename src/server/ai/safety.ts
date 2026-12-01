@@ -84,6 +84,7 @@ export function applySafety(
     engineNotice: meta.engineNotice,
     nextMoveReasons: [],
     sources: [],
+    doctorHandoff: null,
     disclaimer: HEALTH_DISCLAIMER,
   };
 }

@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import type { RangeStatus } from "@/lib/domain";
+import type { ExtractedPersonalDetails, RangeStatus } from "@/lib/domain";
+import { PersonalDetailsReview } from "@/components/features/personal-details";
 import { Badge, Button, Card, Disclaimer, ProvenanceTag, RangeBadge, SectionHeading } from "@/components/ui/primitives";
 
 type ReportResult = {
-  document: { originalFilename: string; collectedOn: string | null; isSynthetic: boolean };
+  document: { id: string; originalFilename: string; collectedOn: string | null; isSynthetic: boolean };
   biomarkers: { id: string; nameAsReported: string; valueText: string; unitAsReported: string | null; refText: string | null; flagAsReported: string | null; rangeStatus: RangeStatus; confidence: number | null }[];
   warnings: string[];
   unparsedLines: string[];
+  personal: ExtractedPersonalDetails;
 };
 
 type WearableResult = {
@@ -100,6 +102,7 @@ export function ReportUpload() {
             <ProvenanceTag kind="extracted" />
             {result.document.isSynthetic && <ProvenanceTag kind="synthetic" />}
           </div>
+          <PersonalDetailsReview extracted={result.personal} documentId={result.document.id} collectedOn={result.document.collectedOn} />
           {result.warnings.length > 0 && (
             <ul className="list-disc space-y-1 rounded-2xl bg-stone px-8 py-3 text-sm text-stone-ink">
               {result.warnings.map((w) => (

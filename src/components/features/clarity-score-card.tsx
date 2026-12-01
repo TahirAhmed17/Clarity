@@ -52,7 +52,7 @@ function DomainRow({ d }: { d: ScoreDomain }) {
   );
 }
 
-export function ClarityScoreCard({ result, trend, activeDays }: { result: ClarityScoreResult; trend: ScoreTrend; activeDays: number }) {
+export function ClarityScoreCard({ result, trend, activeDays, showFlags = true }: { result: ClarityScoreResult; trend: ScoreTrend; activeDays: number; showFlags?: boolean }) {
   const { coverage } = result;
   const scored = result.domains.filter((d) => d.status === "scored");
   const weightSum = scored.reduce((n, d) => n + d.weight, 0);
@@ -60,7 +60,7 @@ export function ClarityScoreCard({ result, trend, activeDays }: { result: Clarit
   const flat = trendPoints.length >= 2 && trendPoints.every((p) => p.value === trendPoints[0].value);
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[1.15fr_1fr]" data-testid="clarity-score">
+    <div className={cn("grid items-start gap-4", showFlags && "xl:grid-cols-[1.15fr_1fr]")} data-testid="clarity-score">
       <section className="rounded-[1.5rem] bg-white p-5 shadow-[var(--shadow-soft)] ring-1 ring-line sm:p-6" aria-labelledby="score-title">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="score-title" className="font-display text-2xl tracking-tight text-ink">
@@ -192,6 +192,7 @@ export function ClarityScoreCard({ result, trend, activeDays }: { result: Clarit
         </details>
       </section>
 
+      {showFlags && (
       <section
         className={cn("rounded-[1.5rem] p-5 ring-1 sm:p-6", result.flagged.length ? "bg-coral-soft/60 ring-coral/40" : "bg-white ring-line")}
         aria-labelledby="flags-title"
@@ -225,9 +226,10 @@ export function ClarityScoreCard({ result, trend, activeDays }: { result: Clarit
           </ul>
         )}
         <Link href="/app/insights" className="mt-4 inline-block text-sm font-semibold text-teal-ink underline decoration-teal/40 underline-offset-4">
-          See every result in Insights
+          See every result in Results
         </Link>
       </section>
+      )}
     </div>
   );
 }

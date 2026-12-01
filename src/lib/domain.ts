@@ -248,3 +248,36 @@ export type SuggestionReview =
   | { status: "approved"; reviewerDose: string; reviewerNote?: string | null }
   | { status: "changed"; catalogueId: string; reviewerDose?: string | null; reviewerNote: string }
   | { status: "rejected"; reviewerNote: string };
+
+/** One personal measurement and where it came from (demo sprint: age, height, weight). */
+export interface Measurement {
+  value: number;
+  unit: "years" | "cm" | "kg";
+  /** "report" = read from an uploaded report and confirmed; "user" = typed by the person. */
+  source: "report" | "user";
+  documentId: string | null;
+  /** Date the value applies to (the report's collection date, or the day it was entered). */
+  recordedOn: string | null;
+  confirmedAt: string;
+}
+
+export interface PersonalMeasurements {
+  ageYears?: Measurement;
+  heightCm?: Measurement;
+  weightKg?: Measurement;
+}
+
+/** A value read from a report header, before the person confirms it. */
+export interface ExtractedMeasure {
+  value: number;
+  unit: "years" | "cm" | "kg";
+  /** The text as printed, for provenance. */
+  raw: string;
+}
+
+export interface ExtractedPersonalDetails {
+  ageYears: ExtractedMeasure | null;
+  heightCm: ExtractedMeasure | null;
+  weightKg: ExtractedMeasure | null;
+  ambiguous: string[];
+}

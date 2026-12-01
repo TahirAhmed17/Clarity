@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CollectionDate } from "@/components/features/collection-date";
+import { PersonalDetailsReview } from "@/components/features/personal-details";
 import { DeleteDataButton } from "@/components/features/delete-data";
 import { DisplayPreferences } from "@/components/features/display-preferences";
 import { GoalsEditor } from "@/components/features/goals-editor";
@@ -17,7 +18,7 @@ const KIND = { blood_report_pdf: "Blood report", apple_health_xml: "Apple Health
 
 async function ProfileContent() {
   const { repo, profileId, status, env, identity } = await loadPageData();
-  const [profile, documents, biomarkers] = await Promise.all([repo.getProfile(profileId), repo.listDocuments(profileId), repo.listBiomarkers(profileId)]);
+  const [profile, documents, biomarkers, measurements] = await Promise.all([repo.getProfile(profileId), repo.listDocuments(profileId), repo.listBiomarkers(profileId), repo.getMeasurements(profileId)]);
   if (!profile) return null;
   const corrected = biomarkers.filter((b) => b.correction);
   const resettable = await canResetDemo(env);
@@ -45,6 +46,7 @@ async function ProfileContent() {
       </Card>
 
       <div className="space-y-6">
+        <PersonalDetailsReview extracted={null} documentId={null} collectedOn={null} existing={measurements} />
         <Card>
           <SectionHeading title="Your records">Each file you added, and what Clarity read from it. Deleting a file removes everything read from it.</SectionHeading>
           {documents.length === 0 ? (

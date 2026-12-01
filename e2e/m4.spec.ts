@@ -38,11 +38,15 @@ test("Clarity Score: ring, experimental label, area breakdown, flags beside it, 
   await expect(card.getByRole("list", { name: "Score by area" })).toContainText("Metabolic and heart markers");
   await expect(card.getByText(/\d of 5 areas · \d+%/)).toBeVisible();
 
-  // Flagged results are listed beside the score, with value, range and source.
-  const flags = card.getByRole("region", { name: "Worth checking" });
-  await expect(flags).toContainText("LDL Cholesterol");
-  await expect(flags).toContainText("lab range < 3.0");
-  await expect(flags).toContainText(/From synthetic-history-2026-04\.pdf/);
+  // Demo sprint: flagged results are no longer repeated beside the score on Home. They lead Today's
+  // steps as the safety action, with value, range and source one tap away.
+  await expect(card.getByRole("region", { name: "Worth checking" })).toHaveCount(0);
+  const safety = page.getByTestId("today-action").first();
+  await expect(safety).toContainText("Book a GP appointment");
+  await safety.getByText("Based on").click();
+  await expect(safety).toContainText("LDL Cholesterol");
+  await expect(safety).toContainText("(< 3.0)");
+  await expect(safety).toContainText(/from synthetic-history-2026-04\.pdf/);
 
   // Seven-day trend is labelled as recalculated, not recorded.
   await expect(card.getByText(/Recalculated today with clarity-score-0\.1-experimental/)).toBeVisible();

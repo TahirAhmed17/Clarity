@@ -15,7 +15,7 @@ import type {
   Profile,
   SupplementSuggestion,
   SymptomEntry,
-  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState } from "@/lib/domain";
+  WearableMetric, FoodPreferences, MealLog, AuthIdentity, OnboardingState, PersonalMeasurements } from "@/lib/domain";
 import * as s from "../db/schema";
 import { applyCorrection } from "../biomarkers/correction";
 import type { HealthRepository, NewDocument } from "./repository";
@@ -414,6 +414,19 @@ export class DrizzleRepository implements HealthRepository {
       .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) || ${JSON.stringify({ onboarding: state })}::jsonb`, updatedAt: new Date() })
       .where(eq(s.profiles.id, profileId));
     return state;
+  }
+
+  async getMeasurements(profileId: string): Promise<PersonalMeasurements> {
+    const [row] = await this.db.select({ preferences: s.profiles.preferences }).from(s.profiles).where(eq(s.profiles.id, profileId)).limit(1);
+    return ((row?.preferences as { measurements?: PersonalMeasurements } | undefined)?.measurements ?? {}) as PersonalMeasurements;
+  }
+
+  async setMeasurements(profileId: string, m: PersonalMeasurements): Promise<PersonalMeasurements> {
+    await this.db
+      .update(s.profiles)
+      .set({ preferences: sql`coalesce(${s.profiles.preferences}, '{}'::jsonb) || ${JSON.stringify({ measurements: m })}::jsonb`, updatedAt: new Date() })
+      .where(eq(s.profiles.id, profileId));
+    return m;
   }
 
   async getFoodPreferences(profileId: string): Promise<FoodPreferences> {

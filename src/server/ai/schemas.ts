@@ -112,6 +112,8 @@ export const CompanionResponseSchema = EngineOutputSchema.extend({
   sources: z
     .array(z.object({ chunkId: z.string(), heading: z.string(), publisher: z.string(), title: z.string(), url: z.string(), date: z.string().nullable() }))
     .default([]),
+  /** Set for medication / dose questions: the only next step offered is the doctor handoff. */
+  doctorHandoff: z.object({ label: z.literal("Prepare a question for my doctor"), href: z.string() }).nullable().default(null),
   disclaimer: z.literal(HEALTH_DISCLAIMER),
 });
 

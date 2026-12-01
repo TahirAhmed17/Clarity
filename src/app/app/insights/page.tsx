@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DailyChart, type ValueFormat } from "@/components/charts/daily-chart";
+import { AboutYou } from "@/components/features/about-you";
 import { BiomarkerCard } from "@/components/features/biomarker-card";
+import { bmiFor } from "@/lib/bmi";
 import { ButtonLink, Disclaimer, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { buildHealthContext } from "@/server/ai/context";
 import { biomarkerCards, GROUP_ORDER, wearableSeries } from "@/server/insights/view-model";
 import { loadPageData } from "@/server/session";
 
-export const metadata: Metadata = { title: "Health Insights" };
+export const metadata: Metadata = { title: "Results" };
 
 const WEARABLES: { metric: string; title: string; kind: "bar" | "line"; format: ValueFormat; unit: string }[] = [
   { metric: "steps", title: "Steps", kind: "bar", format: "integer", unit: "steps a day" },
@@ -24,11 +26,13 @@ function formatDate(d: string | null) {
 
 async function InsightsContent() {
   const { repo, profileId } = await loadPageData();
-  const [profile, biomarkers, wearables, symptoms] = await Promise.all([
+  const [profile, biomarkers, wearables, symptoms, measurements, documents] = await Promise.all([
     repo.getProfile(profileId),
     repo.listBiomarkers(profileId),
     repo.listWearableMetrics(profileId),
     repo.listSymptoms(profileId),
+    repo.getMeasurements(profileId),
+    repo.listDocuments(profileId),
   ]);
   if (!profile) return <EmptyState title="Profile not found" />;
   const cards = biomarkerCards(biomarkers);
@@ -39,6 +43,12 @@ async function InsightsContent() {
 
   return (
     <div className="space-y-12">
+      <AboutYou measurements={measurements} bmi={bmiFor(measurements, profile.birthYear)} birthYear={profile.birthYear} docName={new Map(documents.map((d) => [d.id, d.originalFilename]))} />
+      <nav aria-label="More detail" className="-mt-8 flex flex-wrap gap-3 text-sm">
+        <Link href="/app/body" className="rounded-full bg-white px-4 py-2 font-semibold text-ink ring-1 ring-line hover:ring-teal-ink/40">Body view</Link>
+        <Link href="/app/timeline" className="rounded-full bg-white px-4 py-2 font-semibold text-ink ring-1 ring-line hover:ring-teal-ink/40">Changes over time</Link>
+        <Link href="/app/doctor-summary" className="rounded-full bg-white px-4 py-2 font-semibold text-ink ring-1 ring-line hover:ring-teal-ink/40">Doctor-ready summary</Link>
+      </nav>
       {cards.length === 0 ? (
         <EmptyState title="No lab results yet" action={<ButtonLink href="/app/upload">Upload a report</ButtonLink>}>
           Upload a digital PDF from your lab and your results will appear here, compared with your lab&apos;s own ranges.
@@ -119,7 +129,7 @@ async function InsightsContent() {
 export default function InsightsPage() {
   return (
     <div>
-      <PageHeader title="Health insights">Every result is compared only with the range your lab printed. Tap a card for what it measures and the evidence behind it.</PageHeader>
+      <PageHeader title="Your results">Everything Clarity knows, in one place. Every result is compared only with the range your lab printed; tap a card for what it measures and the evidence behind it.</PageHeader>
       <Suspense fallback={<p className="text-ink-soft">Loading your results…</p>}>
         <InsightsContent />
       </Suspense>
