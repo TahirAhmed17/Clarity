@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DiscoverBrowser } from "@/components/features/discover-browser";
 import { PostButton } from "@/components/features/post-button";
+import { HERBAL, PRODUCT_CATEGORIES, PRODUCTS } from "@/data/discover/products";
 import { Badge, Card, Disclaimer, PageHeader, ProvenanceTag } from "@/components/ui/primitives";
 import { rankEvents } from "@/server/events/relevance";
 import { loadSnapshot } from "@/server/insights/snapshot";
@@ -15,9 +17,10 @@ const STATUS: Record<string, { tone: "neutral" | "teal" | "coral" | "mist"; labe
   rejected: { tone: "neutral", label: "Not recommended (simulated)" },
 };
 
-async function DiscoverContent() {
+async function DiscoverContent({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
   const { repo, profileId } = await loadPageData();
-  const [snap, events, requests, suggestions, catalogue] = await Promise.all([
+  const [params, snap, events, requests, suggestions, catalogue] = await Promise.all([
+    searchParams,
     loadSnapshot(repo, profileId),
     repo.listEvents(),
     repo.listEventRequests(profileId),
@@ -25,54 +28,10 @@ async function DiscoverContent() {
     repo.listSupplementCatalogue(),
   ]);
   const ranked = rankEvents(events, snap.context);
+  const mode = params.mode === "experiences" ? "experiences" : "products";
 
-  return (
+  const supplementSection = (
     <div className="grid gap-10">
-      <section>
-        <h2 className="mb-1 font-display text-2xl">Experiences</h2>
-        <p className="mb-4 text-sm text-ink-soft">SAMPLE listings, ordered by how they relate to your goals and results. Booking is a mock request.</p>
-        <div className="grid gap-4 md:grid-cols-2">
-          {ranked.map((e) => {
-            const requested = requests.some((r) => r.eventId === e.id && r.status !== "cancelled");
-            return (
-              <Card key={e.id}>
-                <div className="mb-2 flex flex-wrap gap-2">
-                  <Badge tone="coral">SAMPLE</Badge>
-                  <Badge tone="neutral">{e.category}</Badge>
-                  {e.relevanceScore > 0 && <Badge tone="teal">Relevant to you</Badge>}
-                </div>
-                <h3 className="font-semibold text-ink">{e.title}</h3>
-                <p className="mt-1 text-sm text-ink-soft">{e.description}</p>
-                <dl className="mt-3 space-y-1.5 text-sm">
-                  <div>
-                    <dt className="inline font-semibold text-ink">Why you: </dt>
-                    <dd className="inline text-ink-soft">{e.whyRelevant}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-semibold text-ink">How it may help: </dt>
-                    <dd className="inline text-ink-soft">{e.howItMayHelp}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-semibold text-ink">What to expect: </dt>
-                    <dd className="inline text-ink-soft">{e.expectedOutcome}</dd>
-                  </div>
-                </dl>
-                <p className="mt-2 text-xs text-ink-faint">
-                  {[e.location, e.startsAt ? new Date(e.startsAt).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : null].filter(Boolean).join(", ")}{e.priceText ? `. ${e.priceText}` : ""}
-                </p>
-                <div className="mt-3">
-                  {requested ? (
-                    <Badge tone="lime">Requested (mock — no real booking)</Badge>
-                  ) : (
-                    <PostButton url={`/api/events/${e.id}/request`} label="Request to book" variant="soft" pendingLabel="Requesting…" />
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
       <section>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -116,17 +75,31 @@ async function DiscoverContent() {
           ))}
         </div>
       </section>
+    </div>
+  );
+
+  return (
+    <div className="grid gap-10">
+      <DiscoverBrowser
+        products={PRODUCTS}
+        categories={PRODUCT_CATEGORIES}
+        herbal={HERBAL}
+        events={ranked}
+        requestedIds={requests.filter((r) => r.status !== "cancelled").map((r) => r.eventId)}
+        initialMode={mode}
+        supplementSection={supplementSection}
+      />
       <Disclaimer />
     </div>
   );
 }
 
-export default function DiscoverPage() {
+export default function DiscoverPage({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
   return (
     <div>
-      <PageHeader title="Discover">Experiences and supplement information related to your goals.</PageHeader>
+      <PageHeader title="Discover">Browse products and Tafasa experiences. Clarity is browse-only: it doesn&apos;t sell products or make bookings.</PageHeader>
       <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
-        <DiscoverContent />
+        <DiscoverContent searchParams={searchParams} />
       </Suspense>
     </div>
   );

@@ -114,10 +114,11 @@ test("8. plan: done, skip, refresh adapts", async ({ page }) => {
 });
 
 test("9. discover: mock booking and supplement categories awaiting review", async ({ page }) => {
-  await page.goto("/app/discover");
-  await page.getByRole("button", { name: "Request to book" }).first().click();
-  await expect(page.getByText(/Requested \(mock/)).toBeVisible();
+  await page.goto("/app/discover?mode=experiences");
+  await page.getByRole("button", { name: "Sample booking action — not live" }).first().click();
+  await expect(page.getByText("Sample request recorded. No reservation was made.")).toBeVisible();
 
+  await page.getByRole("tab", { name: "Products" }).click(); // supplement information lives in Products mode
   await page.getByRole("button", { name: "Check what may be relevant" }).click();
   await expect(page.getByText("Awaiting review")).toHaveCount(2); // vitamin D + soluble fibre; no iron after the correction
   await page.getByRole("button", { name: "Check what may be relevant" }).click();

@@ -16,9 +16,16 @@ const TAG_SIGNALS: Record<string, { goals?: RegExp; symptoms?: RegExp; flags?: s
   nutrition: { goals: /eat|diet|nutrition|cholesterol/i, label: "your nutrition goals" },
 };
 
+export interface RelevanceSignal {
+  kind: "goal" | "symptom" | "lab_result";
+  label: string;
+}
+
 export interface RankedEvent extends WellnessEvent {
   relevanceScore: number;
   whyRelevant: string;
+  /** The exact signals that matched (for "Why this was suggested"). Empty = not personalised. */
+  signals: RelevanceSignal[];
 }
 
 export function rankEvents(events: WellnessEvent[], ctx: HealthContext): RankedEvent[] {
@@ -28,6 +35,7 @@ export function rankEvents(events: WellnessEvent[], ctx: HealthContext): RankedE
   return events
     .map((e) => {
       const reasons = new Set<string>();
+      const signals = new Map<string, RelevanceSignal>();
       let score = 0;
       for (const tag of e.tags) {
         const sig = TAG_SIGNALS[tag];
@@ -35,21 +43,25 @@ export function rankEvents(events: WellnessEvent[], ctx: HealthContext): RankedE
         if (sig.goals?.test(goals)) {
           score += 2;
           reasons.add(sig.label);
+          signals.set(`goal:${tag}`, { kind: "goal", label: `A goal in your profile matches "${tag.replace("_", " ")}"` });
         }
         if (sig.symptoms?.test(symptoms)) {
           score += 1.5;
           reasons.add(sig.label);
+          signals.set(`symptom:${tag}`, { kind: "symptom", label: `Something you logged relates to ${tag.replace("_", " ")}` });
         }
-        if (sig.flags?.some((f) => flagged.has(f))) {
+        const hit = sig.flags?.find((f) => flagged.has(f));
+        if (hit) {
           score += 2;
           reasons.add(sig.label);
+          signals.set(`lab:${hit}`, { kind: "lab_result", label: `${sig.label.replace(/^your /, "Your ")} is outside your lab's range` });
         }
       }
       const list = [...reasons];
       const whyRelevant = list.length
         ? `Suggested because of ${list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0]}.`
         : "General wellbeing — not linked to anything specific in your data.";
-      return { ...e, relevanceScore: score, whyRelevant };
+      return { ...e, relevanceScore: score, whyRelevant, signals: [...signals.values()] };
     })
     .sort((a, b) => b.relevanceScore - a.relevanceScore);
 }

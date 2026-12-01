@@ -123,7 +123,7 @@ describe("Row Level Security (Supabase policies on PGlite, auth.uid() stub)", ()
     const count = (t: string) => `select count(*)::int as n from ${t}`;
     expect(await asUser(userA, count("biomarkers"))).toBe(9);
     expect(await asUser(userA, count("profiles"))).toBe(1);
-    expect(await asUser(userA, count("events"))).toBe(4);
+    expect(await asUser(userA, count("events"))).toBe(buildSeedDataset().events.length); // public sample catalogue
     expect(await asUser(userR, count("biomarkers"))).toBe(0);
     expect(await asUser(userR, count("supplement_suggestions"))).toBe(1);
     expect(await asUser("", count("biomarkers"))).toBe(0);

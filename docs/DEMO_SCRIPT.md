@@ -21,31 +21,27 @@ npm run demo
 
 This builds if needed, starts the app on **http://localhost:3200** with synthetic data only, warms everything up, and prints the timings. Then:
 
-- Open the URL in the browser you'll present from, and click once through Home, Insights and Body, so the 3D assets and fonts are cached.
+- Open the URL in the browser you'll present from, and click once through Home, Results, Body and Discover, so the 3D assets and fonts are cached.
 - Go to **Profile → Reset demo**, so the run starts clean.
-- Have `samples/synthetic-blood-report.pdf` easy to reach in the file picker.
+- Have `samples/synthetic-blood-report.pdf` (and `samples/demo/`) easy to reach in the file picker.
+- Product images on Discover load from the brands' own sites, so they need internet. Offline, each card shows the brand name instead.
 - Close other heavy apps; the 3D orb uses the GPU.
 
-## The walkthrough
+## The walkthrough (ends in Discover)
 
-| # | Where | Do | Say (in your own words) |
+About 7 minutes. Start from a clean state (**Profile → Reset demo**). Everything shown is synthetic.
+
+| # | Where | Do | Point out (in your own words) |
 | --- | --- | --- | --- |
-| 1 | Landing `/` | Let the intro play. Scroll slowly through "How it works". | "People get a PDF and 'mostly normal'. Clarity turns that into one clear next move." The orb follows you; each step lights up in turn. |
-| 2 | **Try Clarity Now** → Home | Point at the orb, then the **Clarity Score** and **Worth checking**. Open *Why this score?* | The score is experimental and calculated by rules, not by the AI. Missing data is left out, never counted as normal, and flagged results always sit beside it. |
-| 3 | Home | **Add blood report** → `synthetic-blood-report.pdf` | Watch the *Report read* card: 21 results, 5 outside the lab's range. Markers glide to where each value sits. Ranges come from **this lab**, not generic tables. |
-| 4 | Home (the answer) | Read the next move. Open "What I noticed, the evidence, and the limits". Click one source link. | Safety first: flagged results go to a GP before any lifestyle tip. Every claim cites a checked public source. It never diagnoses and never gives a dose. |
-| 5 | Home | Ask: *"Why am I tired in the afternoons?"* | Follow-up questions use the same evidence and data. |
-| 6 | Insights | Scroll the "Worth a closer look" cards. Open LDL's "What this measures". | Each card: value, the lab's band, history since April, and where the number came from. |
-| 7 | Body | Select **Liver**, then **Kidneys**. | System by system, with no scores. Kidneys: urine ACR wasn't measured, and *missing* is never shown as *normal*. |
-| 8 | Plan | **Create my plan** if it's empty. Mark one step **done**, skip another, then **Refresh plan**. | The plan adapts: the skipped step now says "lowered a little because you skipped it last time", and skipping it again drops it further. |
-| 9 | Discover | Show an event's *Why you*. Click **Check what may be relevant**. | Supplements are only suggested as a category, never with a dose, and wait for review. |
-| 10 | `/doctor` | Sign in with the access code. Approve vitamin D with a dose. | A simulated reviewer workspace, clearly labelled. Only a reviewer can set a dose, and it's access-controlled. |
-| 11 | Discover → Timeline | Show the approved suggestion, then the timeline. | Every item shows its provenance: extracted, calculated, AI, or your own input. |
-| 12 | Plan → **Generate doctor-ready summary** | Show the page, then **Print or save as PDF**. | One page to take to an appointment, built from your records, with simulated reviews labelled. |
-| 12b | Preventive | Show *Worth your attention*, *Patterns*, *Validated risk tools* and *Age estimates*. | Changes are judged against a stated yardstick. Patterns are association, not cause. The biological age is withheld on purpose, because the published formulas disagree. |
-| 12c | Body → Food | On Body, select Liver; show *How it connects to you*, then scroll to *Whole-body signals* and the walk scenario. On Food, tick Vegan and save. | Every link shows what it's based on; scenarios keep data, assumption, evidence and *not predicted* apart. Food ideas never break a restriction and never count calories. |
-| 13 | Chat (mock) | Tap a suggestion chip. | The same companion in a WhatsApp-style skin. It's clearly a mock, not connected to WhatsApp. |
-| 14 | Profile | Point at *Your records*, corrections and *Delete*. | Your data, your call: correct, export or delete. |
+| 1 | Home `/app` | **Add blood report** → `samples/synthetic-blood-report.pdf`. | The *Report read* card: every result is read by rules (no AI) against **this lab's own** printed ranges. The *Let's confirm a few details* card asks only for what the report doesn't contain (this report has no age, height or weight). *Variant:* use `samples/demo/synthetic-fixture-a-adult.pdf` to show details read from the report and a calculated BMI. |
+| 2 | Home → **Today's 3** | Read the steps; open **Based on** on step 1. | Up to three steps, never padded. Each says why and which data it came from (value, lab range, date, file). A result outside the lab's range keeps "Book a GP appointment" first: safety outranks lifestyle tips. Associations, not causes; no diagnosis. |
+| 3 | **Results** (sidebar) | Scroll *About you*, then the result cards; open one card. | All the detail lives here: values, units, the lab's ranges (including labels like "< 3.0 Optimal"), what's outside range, history, source and date. Missing values say *not added*, and calculated values (BMI) are marked as calculated. |
+| 4 | Results → **Doctor-ready summary** | Show the page; point at **Print or save as PDF**. | One page for the appointment, built from the same records. The user reviews and prints it themselves: **nothing is sent** anywhere. |
+| 5 | **Discover** → *Products* | Type `creatine` in the search, then tap **Creatine** (search and filter work together; tap **All** or *Clear search and filters* to reset). Open a product and click **View product**. Scroll to **Ayurveda & Herbal Products**. | A small, curated, verified shelf (SuperYou, MuscleBlaze, The Whole Truth, Wellbeing Nutrition). **View product** opens the brand's own product page in a new tab. Clarity is **browse-only**: no cart, prices, checkout or affiliate links. The herbal shelf is educational: traditional use is kept apart from evidence, with safety notes and sources (NCCIH, PubMed), and its only action is **Prepare a question for my doctor**. |
+| 6 | Discover → *Experiences* (same page) | Switch the toggle. Open **Why this was suggested** on the first card. Point at **Sample booking action — not live**. | Same search and filters, now for Tafasa experiences. Every card says **Sample listing**: these are synthetic demo listings, not live inventory. The explanation shows exactly what matched (a goal, a logged symptom, a lab result), says browsing and location aren't used, and lists what Clarity doesn't know. The booking button only records a sample request; **no reservation is made**. |
+| 7 | Discover | Close here. | Clarity helps you understand your results, prepare for your clinician, and explore relevant products and experiences. The conversational companion (Home's *Ask Clarity* and *Chat (mock)*) stays separate from Discover. |
+
+**Optional extras** if there's time: Body (system by system), Plan (adapts to done and skipped steps), Food (Vegan preference → ideas), `/doctor` (simulated reviewer workspace; needs `REVIEWER_ACCESS_CODE`), Timeline, and a medication question on Home ("Should I increase my dose?" → **Prepare a question for my doctor**).
 
 ## If something goes wrong
 
@@ -62,5 +58,6 @@ This builds if needed, starts the app on **http://localhost:3200** with syntheti
 - **"Is this medical advice?"** No. It explains your own data, cites sources, and sends anything flagged to a professional.
 - **"Where do the ranges come from?"** From the lab report itself. Labs differ, so Clarity never applies a generic range.
 - **"How do you stop the AI making things up?"** It only gets curated, checked sources and can only cite those. A separate safety layer removes doses and diagnostic language. The next move is chosen by deterministic rules, not by the AI.
-- **"Is the data real?"** No, it's all synthetic. Real use would need sign-in (planned for M4).
+- **"Is the data real?"** No, it's all synthetic. Real accounts exist (Phase 1) but the demo runs in offline seed mode.
+- **"Do you sell these products?"** No. Discover is browse-only; **View product** opens the brand's own page. No prices, payments or affiliate tracking.
 - **"Which AI model?"** Gemini (or the offline mock). LingSante is wired up as an experimental alternative, and they're compared with `npm run eval:engines`.
