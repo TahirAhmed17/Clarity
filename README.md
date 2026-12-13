@@ -61,6 +61,15 @@ To test with synthetic data only, even when a database is configured: `DATA_MODE
 
 - **Risk and research** on the Preventive page (`/app/preventive`; `/app/risk` redirects there): which validated risk tools exist, what they'd need, and why Clarity doesn't calculate them (eligibility, unverified equations, licence), with the risk factors it can see instead. Organ age is explained as not available. Scenarios on the twin are now adjustable, with uncertainty and the records used.
 
+## Voice, photos, languages and Telegram
+
+- **Telegram companion:** a real bot with questions, voice notes, report photos, a doctor PDF and daily reminders. `/app/telegram` shows the QR codes.
+- **Photo and scan reading:** Gemini copies out the rows, rules read them, and you check them before anything is saved.
+- **Voice and languages:** speak, or type in English, Hindi, Tamil and others. Safety rules run before any AI, whatever the language.
+- **Emergency rule:** possible emergencies get a fixed message with the number to call.
+
+Setup, safety order, limits and measurements: [docs/VOICE_PHOTO_TELEGRAM.md](docs/VOICE_PHOTO_TELEGRAM.md). Photo, voice and other languages need `AI_ENGINE=gemini`.
+
 ## Using Supabase
 
 ```bash
@@ -103,6 +112,7 @@ Every push to `main` and every pull request runs [.github/workflows/ci.yml](.git
 - [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — milestones and checklist
 - [TESTING.md](TESTING.md) — how to test and recorded results
 - [SECURITY.md](SECURITY.md) — health-data safety and security controls
+- [docs/VOICE_PHOTO_TELEGRAM.md](docs/VOICE_PHOTO_TELEGRAM.md) — voice, photo, language and Telegram features
 - [docs/EVIDENCE.md](docs/EVIDENCE.md) — curated evidence sources
 - [docs/RETRIEVAL_BENCHMARK.md](docs/RETRIEVAL_BENCHMARK.md) — pgvector vs Qdrant
 

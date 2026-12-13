@@ -17,7 +17,7 @@ const EnvSchema = z.object({
   DATABASE_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(3000),
 
   /** Which AI engine to use. mock works offline with no key. */
-  AI_ENGINE: z.preprocess(emptyToUndefined, z.enum(["mock", "gemini", "lingsante"]).default("mock")),
+  AI_ENGINE: z.preprocess(emptyToUndefined, z.enum(["mock", "gemini", "medgemma", "lingsante"]).default("mock")),
   /** When the configured engine is unavailable, fall back to mock instead of failing. */
   AI_FALLBACK_TO_MOCK: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).default("true")),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
@@ -25,6 +25,30 @@ const EnvSchema = z.object({
   GEMINI_API_KEY: optionalString,
   /** Must be a model id currently offered by Google. Verify before use. */
   GEMINI_MODEL: optionalString,
+  /** Comma-separated backups, tried in order when GEMINI_MODEL is busy or over its rate limit. */
+  GEMINI_FALLBACK_MODELS: optionalString,
+  /** Model for photo and voice transcription. Defaults to GEMINI_MODEL. */
+  GEMINI_MEDIA_MODEL: optionalString,
+  /** Optional thinking level (minimal | low | medium | high) for models that support it. Lower is faster. */
+  GEMINI_THINKING_LEVEL: z.preprocess(emptyToUndefined, z.enum(["minimal", "low", "medium", "high"]).optional()),
+
+  /**
+   * Google MedGemma 2 through an OpenAI-compatible server you run (Ollama, vLLM, llama.cpp).
+   * For Ollama: MEDGEMMA_BASE_URL=http://127.0.0.1:11434/v1 and MEDGEMMA_MODEL=medgemma2:e4b
+   */
+  MEDGEMMA_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  MEDGEMMA_MODEL: optionalString,
+  MEDGEMMA_API_KEY: optionalString,
+
+  /**
+   * Telegram bot token from @BotFather. The bot only runs in demo mode (DATA_MODE=seed): every chat gets
+   * its own in-memory copy of the synthetic data, and the bot can never read the database.
+   */
+  TELEGRAM_BOT_TOKEN: z.preprocess(emptyToUndefined, z.string().regex(/^\d+:[\w-]{20,}$/).optional()),
+  /** Overridden only by automated tests, to talk to a local fake instead of Telegram. */
+  TELEGRAM_API_BASE: z.preprocess(emptyToUndefined, z.string().url().default("https://api.telegram.org")),
+  /** Time zone for daily reminders. */
+  TELEGRAM_TIME_ZONE: z.preprocess(emptyToUndefined, z.string().default("Asia/Kolkata")),
 
   OPENROUTER_API_KEY: optionalString,
   /** OpenRouter slug for InclusionAI LingSante. Not verified by this project; set explicitly. */

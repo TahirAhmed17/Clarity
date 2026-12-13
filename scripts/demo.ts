@@ -86,7 +86,7 @@ async function main() {
   await warm("warm");
 
   step("Pre-rendering demo pages");
-  const pages = ["/", "/app", "/app/insights", "/app/body", "/app/plan", "/app/preventive", "/app/food", "/app/discover", "/app/timeline", "/app/profile", "/app/doctor-summary", "/app/whatsapp", "/app/upload", "/doctor/sign-in"];
+  const pages = ["/", "/app", "/app/insights", "/app/body", "/app/plan", "/app/preventive", "/app/food", "/app/discover", "/app/timeline", "/app/profile", "/app/doctor-summary", "/app/telegram", "/app/whatsapp", "/app/upload", "/doctor/sign-in"];
   for (const p of pages) {
     const t = performance.now();
     const r = await fetch(`${base}${p}`).catch(() => null);

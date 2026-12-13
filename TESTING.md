@@ -33,6 +33,23 @@ npm run bench:retrieval # needs local Supabase + Qdrant on :6333
 npm run eval:engines    # engine evaluation; engines without keys are reported as skipped
 ```
 
+## Recorded results — Telegram, voice, photos and languages (2026-12-13, Windows 11, Node 22.17, synthetic data only)
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | Pass: 238 tests in 19 files |
+| Production build and `npx playwright test` | Pass: 40/40 (seed mode, mock AI) |
+| Live rehearsal, real Gemini, **fake** Telegram server | Pass: text, voice note, photo review and save, PDF report, doctor PDF, linked phone updating the screen, Hindi question, Hindi emergency |
+| Website voice, real Gemini, recorded test audio as the microphone | Pass: question heard and answered |
+
+**Not tested:** voice notes and report photos on the real Telegram service (the bot connects and replied on a real phone on 14 December), a real phone photo, a real microphone, the real MedGemma 2 model, and the account tests in `e2e-auth` (last run 1 December).
+
+**Found and fixed while testing:**
+- Supplement-amount questions without the word "dose" reached the AI. So did possible emergencies.
+- Questions in Hindi, Tamil or Hinglish skipped the English safety rules.
+- A Hindi translation turned "isn't a diagnosis" into "isn't a disease", and "low vitamin D" into a deficiency. There's now a medical glossary, and a check that rejects that wording.
+- The free Gemini limit of 15 requests a minute per model was reached. Clarity now switches models.
+
 ## Recorded results — Phase 1 accounts (2026-12-01, Windows 11, Node 22.17, synthetic data and throwaway test accounts only)
 
 | Suite | Result |

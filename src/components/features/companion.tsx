@@ -12,11 +12,15 @@ import type { CompanionResponse } from "@/server/ai/schemas";
 import { summarizeReport, type ExtractedResult, type ReportSummary } from "@/lib/report-summary";
 import { CompanionResponseView } from "./companion-response";
 import { ReportReveal } from "./report-reveal";
+import { ReportReviewCard } from "./report-review";
+import { VoiceButton } from "./voice-button";
+import type { ReportReview } from "@/server/ingestion/pending-report";
 
 type Turn =
   | { id: string; role: "user"; text: string }
   | { id: string; role: "assistant"; res: CompanionResponse }
   | { id: string; role: "notice"; text: string; tone: "info" | "error" }
+  | { id: string; role: "review"; filename: string; review: ReportReview }
   | { id: string; role: "report"; filename: string; collectedOn: string | null; summary: ReportSummary; documentId: string; personal: ExtractedPersonalDetails };
 
 const STARTERS = ["Give me an overview of my results", "Why am I tired in the afternoons?", "How has my cholesterol changed?", "Help me sleep more consistently"];
@@ -38,6 +42,8 @@ function fromHistory(messages: ChatMessage[]): Turn[] {
   });
 }
 
+type SavedReport = { document: { id: string; collectedOn: string | null }; biomarkers: ExtractedResult[]; personal: ExtractedPersonalDetails };
+
 async function upload(endpoint: string, file: File) {
   const fd = new FormData();
   fd.append("file", file);
@@ -52,12 +58,15 @@ export function Companion({
   greeting,
   initialQuestion,
   afterHero,
+  media = false,
 }: {
   initialMessages: ChatMessage[];
   greeting: string;
   initialQuestion?: string | null;
   /** Server-rendered content shown under the greeting (the Clarity Score on Home). */
   afterHero?: ReactNode;
+  /** Photo and voice reading are available (the Gemini engine is configured). */
+  media?: boolean;
 }) {
   const [turns, setTurns] = useState<Turn[]>(() => fromHistory(initialMessages));
   const [question, setQuestion] = useState("");
@@ -75,13 +84,13 @@ export function Companion({
   }, []);
 
   const ask = useCallback(
-    async (q: string | null) => {
+    async (q: string | null, spokenLanguage?: string) => {
       setBusy(true);
       clearTimeout(settleTimer.current);
       setOrb("thinking");
       if (q) setTurns((t) => [...t, { id: crypto.randomUUID(), role: "user", text: q }]);
       try {
-        const r = await fetch("/api/ai/respond", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
+        const r = await fetch("/api/ai/respond", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, spokenLanguage }) });
         const body = await r.json();
         if (!r.ok) throw new Error(body?.error?.message ?? "Something went wrong.");
         const res = body as CompanionResponse;
@@ -124,18 +133,28 @@ export function Companion({
     if (file) void onUpload(kind, file);
   }
 
+  /** Shows the "report read" moment, then asks for the overview. `replaces` is the review it came from. */
+  async function showReport(j: SavedReport, filename: string, replaces?: string) {
+    setTurns((t) => [
+      ...t.filter((x) => x.id !== replaces),
+      { id: crypto.randomUUID(), role: "report", filename, collectedOn: j.document.collectedOn, summary: summarizeReport(j.biomarkers), documentId: j.document.id, personal: j.personal },
+    ]);
+    setBusy(false);
+    await ask("Give me an overview of my latest results");
+  }
+
   async function onUpload(kind: "report" | "wearable", file: File) {
     setBusy(true);
     setOrb("thinking");
     try {
       if (kind === "report") {
         const j = await upload("/api/ingest/report", file);
-        setTurns((t) => [
-          ...t,
-          { id: crypto.randomUUID(), role: "report", filename: file.name, collectedOn: j.document.collectedOn, summary: summarizeReport(j.biomarkers as ExtractedResult[]), documentId: j.document.id, personal: j.personal },
-        ]);
-        setBusy(false);
-        await ask("Give me an overview of my latest results");
+        if (j.review) {
+          setTurns((t) => [...t, { id: crypto.randomUUID(), role: "review", filename: file.name, review: j.review as ReportReview }]);
+          settle("answering", 2500);
+          return;
+        }
+        await showReport(j as SavedReport, file.name);
         return;
       }
       const j = await upload("/api/ingest/apple-health", file);
@@ -182,6 +201,14 @@ export function Companion({
                   <p className={t.tone === "error" ? "rounded-2xl bg-coral-soft px-4 py-3 text-sm text-coral-ink" : "text-sm text-ink-soft"}>{t.text}</p>
                 )}
                 {t.role === "assistant" && <CompanionResponseView res={t.res} compact={t.id !== lastAssistant} />}
+                {t.role === "review" && (
+                  <ReportReviewCard<SavedReport>
+                    review={t.review}
+                    filename={t.filename}
+                    onSaved={(saved) => void showReport(saved, t.filename, t.id)}
+                    onDiscarded={() => setTurns((all) => all.map((x) => (x.id === t.id ? { id: t.id, role: "notice", tone: "info", text: "Photo discarded. Nothing was saved." } : x)))}
+                  />
+                )}
                 {t.role === "report" && (
                   <div className="space-y-4">
                     <ReportReveal filename={t.filename} collectedOn={t.collectedOn} summary={t.summary} />
@@ -195,8 +222,8 @@ export function Companion({
       )}
       <div ref={endRef} />
 
-      {/* In flow until a conversation starts (so it never covers the score and flags), then sticky on larger screens. */}
-      <div className={turns.length > 0 ? "z-10 sm:sticky sm:bottom-20 lg:bottom-6" : "z-10"}>
+      {/* In flow until a conversation starts (so it never covers the score and flags), then sticky on larger screens (except over a photo review). */}
+      <div className={turns.length > 0 && !turns.some((t) => t.role === "review") ? "z-10 sm:sticky sm:bottom-20 lg:bottom-6" : "z-10"}>
         <form
           className="rounded-[1.75rem] bg-white/95 p-3 shadow-[var(--shadow-soft)] ring-1 ring-line backdrop-blur"
           onSubmit={(e) => {
@@ -234,17 +261,28 @@ export function Companion({
             <div className="flex flex-wrap gap-1">
               <label className="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium text-teal-ink hover:bg-mint-soft focus-within:outline-2 focus-within:outline-teal-ink">
                 Add blood report
-                <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={busy} onChange={(e) => pick("report", e.currentTarget)} />
+                <input type="file" accept={media ? "application/pdf,.pdf,image/jpeg,image/png,image/webp" : "application/pdf,.pdf"} className="sr-only" disabled={busy} onChange={(e) => pick("report", e.currentTarget)} />
               </label>
               <label className="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium text-teal-ink hover:bg-mint-soft focus-within:outline-2 focus-within:outline-teal-ink">
                 Add Apple Health export
                 <input type="file" accept=".xml,application/xml,text/xml" className="sr-only" disabled={busy} onChange={(e) => pick("wearable", e.currentTarget)} />
               </label>
             </div>
-            <Button type="submit" disabled={busy || !question.trim()}>
-              {busy ? "Thinking…" : "Ask"}
-            </Button>
+            <div className="flex gap-2">
+              {media && (
+                <VoiceButton
+                  disabled={busy}
+                  onText={(text, language) => void ask(text, language)}
+                  onState={(v) => setOrb(v === "recording" ? "listening" : v === "reading" ? "thinking" : "idle")}
+                  onError={(text) => setTurns((t) => [...t, { id: crypto.randomUUID(), role: "notice", tone: "error", text }])}
+                />
+              )}
+              <Button type="submit" disabled={busy || !question.trim()}>
+                {busy ? "Thinking…" : "Ask"}
+              </Button>
+            </div>
           </div>
+          {media && <p className="px-3 pt-2 text-xs text-ink-faint">Type or speak in English, Hindi, Tamil and other languages. Photos, scans and voice are read by Google Gemini; you check every value from a photo before it&apos;s saved.</p>}
         </form>
         {turns.length === 0 && (
           <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">

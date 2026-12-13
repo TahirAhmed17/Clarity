@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BottomNav, SideNav } from "@/components/shell/nav";
+import { PhoneLink } from "@/components/shell/phone-link";
 import { StatusChip } from "@/components/shell/status-chip";
 import { AccountArea } from "@/components/shell/account-area";
 import { Disclaimer } from "@/components/ui/primitives";
@@ -44,6 +45,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
+        <Suspense fallback={null}>
+          <PhoneLink />
+        </Suspense>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-8 lg:pb-12 print:max-w-none print:p-0">{children}</main>
 
         <div data-print-hide className="fixed inset-x-0 bottom-0 z-30 lg:hidden">

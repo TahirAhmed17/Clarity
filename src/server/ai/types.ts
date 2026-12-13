@@ -1,6 +1,6 @@
 import type { CompanionRequest, EngineOutput } from "./schemas";
 
-export type EngineId = "mock" | "gemini" | "lingsante";
+export type EngineId = "mock" | "gemini" | "medgemma" | "lingsante";
 
 export interface EngineAvailability {
   ok: boolean;

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { ExtractedPersonalDetails, RangeStatus } from "@/lib/domain";
+import type { ReportReview } from "@/server/ingestion/pending-report";
+import { ReportReviewCard } from "@/components/features/report-review";
 import { PersonalDetailsReview } from "@/components/features/personal-details";
 import { Badge, Button, Card, Disclaimer, ProvenanceTag, RangeBadge, SectionHeading } from "@/components/ui/primitives";
 
@@ -55,27 +57,32 @@ function FilePicker({ id, accept, busy, onFile, label }: { id: string; accept: s
   );
 }
 
-export function ReportUpload() {
+export function ReportUpload({ media }: { media: boolean }) {
+  const [review, setReview] = useState<{ review: ReportReview; filename: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ReportResult | null>(null);
 
   return (
     <Card>
-      <SectionHeading eyebrow="Blood report" title="Upload a lab report (PDF)">
+      <SectionHeading eyebrow="Blood report" title={media ? "Add a lab report (PDF or photo)" : "Upload a lab report (PDF)"}>
         Digital PDFs work best. We keep your lab&apos;s own values, units and reference ranges exactly as printed.
+        {media && " Photos and scanned PDFs are read by Google Gemini, and you check every value before it's saved."}
       </SectionHeading>
       <FilePicker
         id="report"
-        label="Blood report PDF"
-        accept="application/pdf,.pdf"
+        label={media ? "Blood report PDF or photo" : "Blood report PDF"}
+        accept={media ? "application/pdf,.pdf,image/jpeg,image/png,image/webp" : "application/pdf,.pdf"}
         busy={busy}
         onFile={async (f) => {
           setBusy(true);
           setError(null);
           setResult(null);
+          setReview(null);
           try {
-            setResult(await upload<ReportResult>("/api/ingest/report", f));
+            const r = await upload<ReportResult & { review?: ReportReview }>("/api/ingest/report", f);
+            if (r.review) setReview({ review: r.review, filename: f.name });
+            else setResult(r);
           } catch (e) {
             setError((e as Error).message);
           } finally {
@@ -84,6 +91,19 @@ export function ReportUpload() {
         }}
       />
       {error && <p className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm text-coral-ink">{error}</p>}
+      {review && (
+        <div className="mt-5">
+          <ReportReviewCard<ReportResult>
+            key={review.review.id}
+            {...review}
+            onSaved={(r) => {
+              setReview(null);
+              setResult(r);
+            }}
+            onDiscarded={() => setReview(null)}
+          />
+        </div>
+      )}
       {result && (
         <div className="mt-5 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">

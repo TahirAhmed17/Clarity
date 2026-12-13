@@ -10,7 +10,9 @@ export type IngestionErrorCode =
   | "xml_malformed"
   | "xml_not_apple_health"
   | "no_supported_records"
-  | "duplicate_document";
+  | "duplicate_document"
+  | "photo_reading_unavailable"
+  | "review_expired";
 
 const STATUS: Record<IngestionErrorCode, number> = {
   missing_file: 400,
@@ -25,6 +27,8 @@ const STATUS: Record<IngestionErrorCode, number> = {
   xml_not_apple_health: 422,
   no_supported_records: 422,
   duplicate_document: 409,
+  photo_reading_unavailable: 503,
+  review_expired: 410,
 };
 
 /** Error with a safe, user-facing message. Never include file contents in the message. */

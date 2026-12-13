@@ -114,6 +114,11 @@ export const CompanionResponseSchema = EngineOutputSchema.extend({
     .default([]),
   /** Set for medication / dose questions: the only next step offered is the doctor handoff. */
   doctorHandoff: z.object({ label: z.literal("Prepare a question for my doctor"), href: z.string() }).nullable().default(null),
+  /** The same answer in the language the question was asked in. Made after the safety checks. */
+  translation: z
+    .object({ language: z.string(), title: z.string(), detail: z.string(), whyItMatters: z.string(), disclaimer: z.string(), followUps: z.array(z.string()) })
+    .nullable()
+    .optional(),
   disclaimer: z.literal(HEALTH_DISCLAIMER),
 });
 

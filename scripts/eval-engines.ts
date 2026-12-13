@@ -1,5 +1,5 @@
 /**
- * M2.3 engine evaluation. Runs gemini, lingsante and mock on identical synthetic cases.
+ * M2.3 engine evaluation. Runs gemini, medgemma, lingsante and mock on identical synthetic cases.
  * Engines without keys are reported as "skipped" — never simulated.
  * Usage: npm run eval:engines   (reads .env.local) → docs/benchmarks/engines-<date>.json
  */
@@ -14,7 +14,7 @@ config({ path: ".env.local" });
 
 async function main() {
   const env = parseEnv(process.env);
-  const rows = await runEvaluation(env, ["gemini", "lingsante", "mock"], new InMemoryRetriever(new MiniLmEmbedder()));
+  const rows = await runEvaluation(env, ["gemini", "medgemma", "lingsante", "mock"], new InMemoryRetriever(new MiniLmEmbedder()));
   console.table(
     rows.map((r) => ({
       engine: r.engine,

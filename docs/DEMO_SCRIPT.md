@@ -13,6 +13,9 @@ About 7 minutes, plus questions. Everything shown is **synthetic data**.
 3. Check `REVIEWER_ACCESS_CODE` is set in `.env.local`, and know the code. You'll type it at `/doctor`.
 4. Do one full run-through with the steps below.
 
+5. **Telegram:** create a bot with @BotFather and put its token in `.env.local` as `TELEGRAM_BOT_TOKEN`. See [VOICE_PHOTO_TELEGRAM.md](VOICE_PHOTO_TELEGRAM.md).
+6. Print `samples/synthetic-blood-report.pdf` on paper, so you can photograph it live. Try it once with your own phone first.
+
 ## 10 minutes before
 
 ```powershell
@@ -43,11 +46,22 @@ About 7 minutes. Start from a clean state (**Profile → Reset demo**). Everythi
 
 **Optional extras** if there's time: Body (system by system), Plan (adapts to done and skipped steps), Food (Vegan preference → ideas), `/doctor` (simulated reviewer workspace; needs `REVIEWER_ACCESS_CODE`), Timeline, and a medication question on Home ("Should I increase my dose?" → **Prepare a question for my doctor**).
 
+## The phone moment (about 2 minutes, needs internet)
+
+1. Open **Telegram** in the sidebar, click **Link my phone**, and scan the small code with your phone.
+2. Open **Results** on the laptop. On the phone, photograph the printed sample report and send it to the bot.
+3. Check the values on the phone and tap **Save**. The laptop says *21 results just arrived from your phone*.
+4. Send a voice note in Hindi or Tamil: "Why am I tired in the afternoons?"
+5. Ask "How much vitamin D should I take?" and tap **Prepare a question for my doctor**. A PDF arrives.
+6. Invite people to scan the **large** code. Each gets a private copy. Ask them to use sample reports only.
+
 ## If something goes wrong
 
 | Problem | What to do |
 | --- | --- |
 | Gemini error or no internet | The app answers with the offline mock automatically and says so. Carry on. |
+| Telegram bot doesn't answer | Check `/app/telegram` for the reason. The usual ones are no internet, a wrong token, or a second copy running. |
+| Answers say "offline" during a rush | The free Gemini limit is 15 requests a minute per model. Wait a minute; everything else keeps working. |
 | The 3D doesn't appear | It falls back to the 2D orb and body map automatically. Say "this is the lightweight fallback". |
 | "You've already uploaded this report" | Profile → **Reset demo**, then upload again. |
 | Anything looks wrong mid-demo | Profile → **Reset demo** and restart from step 3. |

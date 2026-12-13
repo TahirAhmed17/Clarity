@@ -1,17 +1,17 @@
 /**
  * OCR fallback boundary for scanned PDFs (no text layer).
  *
- * M1 status: interface + detection only. No OCR provider is enabled, so scanned PDFs
- * return a clear `pdf_no_text_layer` error instead of silently producing nothing.
- * Candidate providers (decision pending, see IMPLEMENTATION_PLAN.md):
- *   - Gemini document understanding (needs API key; sends the file to Google)
- *   - tesseract.js + page rasterisation (offline, heavier, needs @napi-rs/canvas)
+ * The Gemini reader (ai/media.ts) implements this when the Gemini engine is configured. It only copies
+ * out what is printed; the rule-based parser still reads the rows, and the person confirms them before
+ * they are saved (see pending-report.ts). Without it, scans return `pdf_no_text_layer`.
  */
 export interface OcrProvider {
   readonly id: string;
   isAvailable(): boolean;
+  /** Rows that were visible but not legible enough to copy. Set by recognise(). */
+  readonly unclear?: string[];
   /** Returns plain-text lines per page. */
-  recognise(pdfBytes: Uint8Array): Promise<{ pageNumber: number; lines: string[] }[]>;
+  recognise(bytes: Uint8Array, mimeType?: string): Promise<{ pageNumber: number; lines: string[] }[]>;
 }
 
 export const unavailableOcr: OcrProvider = {

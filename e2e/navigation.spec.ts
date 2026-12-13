@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /** Every page is reachable on desktop and on a phone, and merged pages' old addresses still work. */
 
-const PAGES = ["Home", "Results", "Body", "Plan", "Preventive", "Food", "Discover", "Timeline", "Profile", "Chat (mock)"];
+const PAGES = ["Home", "Results", "Body", "Plan", "Preventive", "Food", "Discover", "Timeline", "Profile", "Telegram", "Chat (mock)"];
 
 test("desktop: grouped sidebar reaches every page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -25,7 +25,7 @@ test("phone: four tabs plus a More sheet that reaches every other page", async (
   await more.click();
   await expect(more).toHaveAttribute("aria-expanded", "true");
   const sheet = page.getByRole("navigation", { name: "More pages" });
-  for (const name of ["Preventive", "Food", "Discover", "Timeline", "Profile", "Chat (mock)"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
+  for (const name of ["Preventive", "Food", "Discover", "Timeline", "Profile", "Telegram", "Chat (mock)"]) await expect(sheet.getByRole("link", { name, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await more.click();

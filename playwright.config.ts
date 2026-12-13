@@ -36,6 +36,7 @@ export default defineConfig({
       SEED_WEARABLE_DAYS: "14",
       // Test-only values for this throwaway server (never the real ones in .env.local).
       REVIEWER_ACCESS_CODE: "e2e-reviewer-code",
+      TELEGRAM_BOT_TOKEN: "", // never start the real bot from a test run
       SESSION_SECRET: "e2e-session-secret-for-tests-only-0123456789",
     },
   },

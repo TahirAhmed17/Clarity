@@ -6,6 +6,7 @@ import { Badge, Disclaimer, ProvenanceTag, TidePanel } from "@/components/ui/pri
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/preferences";
 import type { CompanionResponse } from "@/server/ai/schemas";
+import { ListenButton } from "./voice-button";
 import { EvidenceList } from "./evidence-list";
 
 const CATEGORY_LABEL: Record<CompanionResponse["nextMove"]["category"], string> = {
@@ -38,6 +39,15 @@ export function CompanionResponseView({ res, compact = false }: { res: Companion
         </div>
         <h3 className={cn("mt-2 font-display leading-tight text-ink", compact ? "text-2xl" : "text-3xl sm:text-4xl")}>{res.nextMove.title}</h3>
         <p className="mt-3 max-w-2xl text-ink-soft">{res.nextMove.detail}</p>
+        {res.translation && !compact && (
+          <div className="mt-5 max-w-2xl rounded-2xl bg-white/80 p-5 ring-1 ring-white" data-testid="translation">
+            <p className="text-sm font-medium text-teal-ink">In {res.translation.language.replace(" (Latin script)", "")}</p>
+            <p className="mt-1 text-lg font-semibold text-ink">{res.translation.title}</p>
+            <p className="mt-1 text-ink-soft">{res.translation.detail}</p>
+            <p className="mt-3 text-ink">{res.translation.whyItMatters}</p>
+            <p className="mt-3 text-xs text-ink-faint">{res.translation.disclaimer} Machine translation; the English version is the checked one.</p>
+          </div>
+        )}
         {res.nextMoveReasons.length > 0 && <p className="mt-2 max-w-2xl text-sm text-ink-faint">Chosen because: {res.nextMoveReasons.join("; ")}.</p>}
         {res.doctorHandoff && (
           <a
@@ -73,15 +83,18 @@ export function CompanionResponseView({ res, compact = false }: { res: Companion
         )}
       </TidePanel>
 
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={detailsId}
-        onClick={() => setOpen((o) => !o)}
-        className="text-sm font-semibold text-teal-ink underline decoration-teal/40 underline-offset-4 hover:decoration-teal-ink"
-      >
-        {open ? "Hide the detail" : "What I noticed, the evidence, and the limits"}
-      </button>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={detailsId}
+          onClick={() => setOpen((o) => !o)}
+          className="text-sm font-semibold text-teal-ink underline decoration-teal/40 underline-offset-4 hover:decoration-teal-ink"
+        >
+          {open ? "Hide the detail" : "What I noticed, the evidence, and the limits"}
+        </button>
+        <ListenButton text={[res.nextMove.title, res.nextMove.detail, res.whyItMatters, res.disclaimer].map((x) => x.replace(/[.\s]*$/, ".")).join(" ")} />
+      </div>
 
       <AnimatePresence initial={false}>
         {open && (
