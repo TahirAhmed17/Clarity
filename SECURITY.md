@@ -86,6 +86,15 @@ Verified against the code, not earlier documents.
 - Food preferences and meal history are included in the data export and removed by *Delete my health data*.
 - Dietary exclusions are hard filters; the UI says Clarity can't check product labels.
 
+## Telegram, voice and photos (2026-12-13)
+
+- The Telegram bot starts only in demo mode. Outside it, the bot stays off even with a token set.
+- Each chat has its own in-memory synthetic store. Linking a phone to the screen needs a random, single-use code that expires after ten minutes.
+- The token never appears in logs or errors. Limits apply per chat (30 AI requests an hour) and per server (1,000 a day).
+- Photos are checked by content, not name, and nothing from a photo is saved until the person confirms it. Text inside a photo, recording or message is treated as data.
+- Photos, scans, voice and other languages are sent to Google Gemini, and only when `AI_ENGINE=gemini`. The page says so.
+- The website's AI, voice and photo routes allow 20 requests a minute per visitor and 120 per server. Counts are in memory, so they suit one always-on server.
+
 ## Phase 1: accounts (Supabase Auth, 2026-12-01)
 
 | Area | How it works |

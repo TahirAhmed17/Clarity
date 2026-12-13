@@ -6,6 +6,7 @@ import { loadSnapshot, recInputFrom } from "../insights/snapshot";
 import { log } from "../log";
 import { recommend, type Recommendation } from "../recommendations/engine";
 import { buildSystemInsights } from "../systems/organ-systems";
+import { emergencyKind, emergencyResponse } from "./emergency";
 import { AIEngineError, toAIEngineError } from "./errors";
 import { createEngine } from "./factory";
 import { MockEngine } from "./engines/mock";
@@ -75,10 +76,24 @@ const recToContext = (r: Recommendation) => ({ id: r.id, title: r.title, detail:
 export async function respond(
   profileId: string,
   question: string | null,
-  deps: { repo: HealthRepository; env: ServerEnv; retriever?: Retriever | null; engineOverride?: AIEngine; /** false = don't save the turn (warm-up). */ persist?: boolean },
+  deps: { repo: HealthRepository; env: ServerEnv; retriever?: Retriever | null; engineOverride?: AIEngine; /** false = don't save the turn (warm-up). */ persist?: boolean; /** What the person typed, when `question` is its translation. */ shownQuestion?: string; /** Runs after the safety checks and before saving (adds a translation). */ finish?: (res: CompanionResponse) => Promise<CompanionResponse> },
 ): Promise<CompanionResponse> {
   const { repo, env } = deps;
   const q = question?.trim() || null;
+  const finish = deps.finish ?? (async (res: CompanionResponse) => res);
+
+  // Possible emergencies: a fixed answer before anything is loaded, ranked or sent to an AI engine.
+  const emergency = emergencyKind(q);
+  if (q && emergency) {
+    const res = await finish(emergencyResponse(emergency));
+    log.info("ai.respond", { engine: "safety-rules", durationMs: 0, count: 0 });
+    if (deps.persist !== false) {
+      await repo.addMessage(profileId, { role: "user", content: deps.shownQuestion ?? q, structured: null, engine: null });
+      await repo.addMessage(profileId, { role: "assistant", content: res.nextMove.title, structured: res, engine: "safety-rules" });
+    }
+    return res;
+  }
+
   const snap = await loadSnapshot(repo, profileId);
   const rec = recommend(recInputFrom(snap, q));
   const systems = await buildSystemInsights(snap.biomarkers, null);
@@ -101,10 +116,10 @@ export async function respond(
 
   // Medication / dose / treatment questions: a fixed answer and the doctor handoff, never an AI engine.
   if (q && isMedicationQuestion(q)) {
-    const handoff = medicationHandoffResponse(q, request.context);
+    const handoff = await finish(medicationHandoffResponse(q, request.context));
     log.info("ai.respond", { engine: "safety-rules", durationMs: 0, count: 0 });
     if (deps.persist !== false) {
-      await repo.addMessage(profileId, { role: "user", content: q, structured: null, engine: null });
+      await repo.addMessage(profileId, { role: "user", content: deps.shownQuestion ?? q, structured: null, engine: null });
       await repo.addMessage(profileId, { role: "assistant", content: handoff.nextMove.title, structured: handoff, engine: "safety-rules" });
     }
     return handoff;
@@ -130,7 +145,7 @@ export async function respond(
 
   const safe = applySafety(raw, request.context, { engine: used.id, engineNotice: notice });
   // Authoritative, deterministic next move (engine wording is kept only in whyItMatters).
-  const response: CompanionResponse = {
+  const response = await finish({
     ...safe,
     nextMove: { title: rec.primary.title, detail: rec.primary.detail, category: rec.primary.category },
     supportingActions: rec.supporting.map((r) => ({ title: r.title, detail: r.detail, category: r.category })),
@@ -144,11 +159,11 @@ export async function respond(
       url: e.source.url,
       date: e.source.lastReviewedOn ?? e.source.lastUpdatedOn ?? e.source.publishedOn,
     })),
-  };
+  });
   log.info("ai.respond", { engine: used.id, durationMs: Date.now() - started, count: evidence.length });
 
   if (deps.persist !== false) {
-    if (q) await repo.addMessage(profileId, { role: "user", content: q, structured: null, engine: null });
+    if (q) await repo.addMessage(profileId, { role: "user", content: deps.shownQuestion ?? q, structured: null, engine: null });
     await repo.addMessage(profileId, { role: "assistant", content: response.nextMove.title, structured: response, engine: used.id });
   }
   return response;

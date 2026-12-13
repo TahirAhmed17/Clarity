@@ -36,7 +36,10 @@ export const NAV_GROUPS: Group[] = [
   },
   {
     label: "Demos",
-    items: [{ href: "/app/whatsapp", label: "Chat (mock)", icon: "M4 19.5 5.3 15A8 8 0 1 1 8.5 18.4zM8.5 10.5h7m-7 3h4.5" }],
+    items: [
+      { href: "/app/telegram", label: "Telegram", icon: "M20.5 4.5 3.5 11l5.5 2.2m11.5-8.7L9 13.2m11.5-8.7-3 14.5L9 13.2m0 0V19l3-3.6" },
+      { href: "/app/whatsapp", label: "Chat (mock)", icon: "M4 19.5 5.3 15A8 8 0 1 1 8.5 18.4zM8.5 10.5h7m-7 3h4.5" },
+    ],
   },
 ];
 

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ClarityScoreCard } from "@/components/features/clarity-score-card";
 import { Companion } from "@/components/features/companion";
 import { TodaysThreeCard } from "@/components/features/todays-three";
+import { mediaAvailability } from "@/server/ai/media";
 import { todaysThree } from "@/server/today/todays-three";
 import { loadSnapshot } from "@/server/insights/snapshot";
 import { activeDays, calculateClarityScore, scoreTrend } from "@/server/score/clarity-score";
@@ -18,7 +19,7 @@ function greetingFor(name: string) {
 }
 
 async function HomeContent({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const { repo, profileId } = await loadPageData();
+  const { repo, profileId, env } = await loadPageData();
   const [snap, messages, params, measurements] = await Promise.all([loadSnapshot(repo, profileId), repo.listMessages(profileId), searchParams, repo.getMeasurements(profileId)]);
   const q = typeof params.q === "string" ? params.q.slice(0, 500) : null;
   // Deterministic, calculated on read from the same snapshot the companion uses (no AI involved).
@@ -29,6 +30,7 @@ async function HomeContent({ searchParams }: { searchParams: Promise<{ q?: strin
       initialMessages={messages.slice(-12)}
       greeting={greetingFor(snap.profile.displayName)}
       initialQuestion={q}
+      media={mediaAvailability(env).ok}
       afterHero={
         <div className="space-y-4">
           <TodaysThreeCard data={todaysThree(snap, measurements)} />

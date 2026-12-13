@@ -4,6 +4,7 @@ import { DataUnavailableError, UnauthenticatedError } from "./auth/identity";
 import { MemberAccessNotConfiguredError } from "./auth/member-access";
 import { IngestionError } from "./ingestion/errors";
 import { log } from "./log";
+import { RateLimitedError } from "./rate-limit";
 
 export function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -13,6 +14,9 @@ export function json(data: unknown, status = 200) {
 export function errorResponse(err: unknown, route: string) {
   if (err instanceof IngestionError) {
     return json({ error: { code: err.code, message: err.userMessage } }, err.status);
+  }
+  if (err instanceof RateLimitedError) {
+    return json({ error: { code: err.code, message: err.userMessage } }, 429);
   }
   if (err instanceof UnauthenticatedError) {
     return json({ error: { code: err.code, message: err.userMessage } }, 401);
